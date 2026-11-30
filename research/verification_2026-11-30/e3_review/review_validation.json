@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "rows": 150,
+  "per_method": {
+    "rule_based": 50,
+    "naive_rag": 50,
+    "modular_rag": 50
+  },
+  "verified": [
+    "A–P",
+    "valid and applicable Q–V",
+    "Overall",
+    "unique ID/method"
+  ],
+  "overall_rule": "answer: Q AND R AND S AND T AND U; clarify/abstain: Q",
+  "review_method": "AI-assisted review checked and confirmed by Vi",
+  "confirmation_client_date": "2026-11-30",
+  "official_sha256": "d763e4f3b1ce7439f1b94d87bf92cef04e160d16e228b5f633525016b3ad8708",
+  "blank_sha256": "7e9b422d77d55ee53a083db2f257c7dc3f6774936ceaf38371b8b79f40ff774c"
+}

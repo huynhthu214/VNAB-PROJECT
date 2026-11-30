@@ -1,0 +1,3 @@
+# Preserve the original review bytes and SHA-256 across platforms.
+/E3_dev_review_Vi.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/E3_dev_review_Vi_suggested.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

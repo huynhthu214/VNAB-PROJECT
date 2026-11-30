@@ -1,0 +1,37 @@
+﻿group,model,criterion,total,applicable,pass,fail,not_applicable,pass_pct
+T8_ambiguous,rule_based,Action,1,1,1,0,0,100.0
+T8_ambiguous,rule_based,Entity/count,1,0,0,0,1,
+T8_ambiguous,rule_based,Relation,1,0,0,0,1,
+T8_ambiguous,rule_based,Source text,1,0,0,0,1,
+T8_ambiguous,rule_based,Source metadata,1,0,0,0,1,
+T8_ambiguous,rule_based,Overall,1,1,1,0,0,100.0
+T8_ambiguous,naive_rag,Action,1,1,0,1,0,0.0
+T8_ambiguous,naive_rag,Entity/count,1,0,0,0,1,
+T8_ambiguous,naive_rag,Relation,1,0,0,0,1,
+T8_ambiguous,naive_rag,Source text,1,0,0,0,1,
+T8_ambiguous,naive_rag,Source metadata,1,0,0,0,1,
+T8_ambiguous,naive_rag,Overall,1,1,0,1,0,0.0
+T8_ambiguous,modular_rag,Action,1,1,1,0,0,100.0
+T8_ambiguous,modular_rag,Entity/count,1,0,0,0,1,
+T8_ambiguous,modular_rag,Relation,1,0,0,0,1,
+T8_ambiguous,modular_rag,Source text,1,0,0,0,1,
+T8_ambiguous,modular_rag,Source metadata,1,0,0,0,1,
+T8_ambiguous,modular_rag,Overall,1,1,1,0,0,100.0
+T8_out_of_scope,rule_based,Action,1,1,1,0,0,100.0
+T8_out_of_scope,rule_based,Entity/count,1,0,0,0,1,
+T8_out_of_scope,rule_based,Relation,1,0,0,0,1,
+T8_out_of_scope,rule_based,Source text,1,0,0,0,1,
+T8_out_of_scope,rule_based,Source metadata,1,0,0,0,1,
+T8_out_of_scope,rule_based,Overall,1,1,1,0,0,100.0
+T8_out_of_scope,naive_rag,Action,1,1,1,0,0,100.0
+T8_out_of_scope,naive_rag,Entity/count,1,0,0,0,1,
+T8_out_of_scope,naive_rag,Relation,1,0,0,0,1,
+T8_out_of_scope,naive_rag,Source text,1,0,0,0,1,
+T8_out_of_scope,naive_rag,Source metadata,1,0,0,0,1,
+T8_out_of_scope,naive_rag,Overall,1,1,1,0,0,100.0
+T8_out_of_scope,modular_rag,Action,1,1,1,0,0,100.0
+T8_out_of_scope,modular_rag,Entity/count,1,0,0,0,1,
+T8_out_of_scope,modular_rag,Relation,1,0,0,0,1,
+T8_out_of_scope,modular_rag,Source text,1,0,0,0,1,
+T8_out_of_scope,modular_rag,Source metadata,1,0,0,0,1,
+T8_out_of_scope,modular_rag,Overall,1,1,1,0,0,100.0

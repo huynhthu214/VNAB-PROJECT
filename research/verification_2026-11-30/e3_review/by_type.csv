@@ -1,0 +1,145 @@
+﻿group,model,criterion,total,applicable,pass,fail,not_applicable,pass_pct
+T1,rule_based,Action,37,37,37,0,0,100.0
+T1,rule_based,Entity/count,37,37,37,0,0,100.0
+T1,rule_based,Relation,37,37,37,0,0,100.0
+T1,rule_based,Source text,37,37,37,0,0,100.0
+T1,rule_based,Source metadata,37,37,37,0,0,100.0
+T1,rule_based,Overall,37,37,37,0,0,100.0
+T1,naive_rag,Action,37,37,35,2,0,94.5946
+T1,naive_rag,Entity/count,37,37,35,2,0,94.5946
+T1,naive_rag,Relation,37,37,35,2,0,94.5946
+T1,naive_rag,Source text,37,37,35,2,0,94.5946
+T1,naive_rag,Source metadata,37,37,0,37,0,0.0
+T1,naive_rag,Overall,37,37,0,37,0,0.0
+T1,modular_rag,Action,37,37,37,0,0,100.0
+T1,modular_rag,Entity/count,37,37,37,0,0,100.0
+T1,modular_rag,Relation,37,37,37,0,0,100.0
+T1,modular_rag,Source text,37,37,37,0,0,100.0
+T1,modular_rag,Source metadata,37,37,37,0,0,100.0
+T1,modular_rag,Overall,37,37,37,0,0,100.0
+T2,rule_based,Action,3,3,3,0,0,100.0
+T2,rule_based,Entity/count,3,3,3,0,0,100.0
+T2,rule_based,Relation,3,3,3,0,0,100.0
+T2,rule_based,Source text,3,3,3,0,0,100.0
+T2,rule_based,Source metadata,3,3,3,0,0,100.0
+T2,rule_based,Overall,3,3,3,0,0,100.0
+T2,naive_rag,Action,3,3,3,0,0,100.0
+T2,naive_rag,Entity/count,3,3,3,0,0,100.0
+T2,naive_rag,Relation,3,3,3,0,0,100.0
+T2,naive_rag,Source text,3,3,3,0,0,100.0
+T2,naive_rag,Source metadata,3,3,0,3,0,0.0
+T2,naive_rag,Overall,3,3,0,3,0,0.0
+T2,modular_rag,Action,3,3,3,0,0,100.0
+T2,modular_rag,Entity/count,3,3,3,0,0,100.0
+T2,modular_rag,Relation,3,3,3,0,0,100.0
+T2,modular_rag,Source text,3,3,3,0,0,100.0
+T2,modular_rag,Source metadata,3,3,3,0,0,100.0
+T2,modular_rag,Overall,3,3,3,0,0,100.0
+T3,rule_based,Action,1,1,1,0,0,100.0
+T3,rule_based,Entity/count,1,1,1,0,0,100.0
+T3,rule_based,Relation,1,1,0,1,0,0.0
+T3,rule_based,Source text,1,1,1,0,0,100.0
+T3,rule_based,Source metadata,1,1,1,0,0,100.0
+T3,rule_based,Overall,1,1,0,1,0,0.0
+T3,naive_rag,Action,1,1,1,0,0,100.0
+T3,naive_rag,Entity/count,1,1,1,0,0,100.0
+T3,naive_rag,Relation,1,1,1,0,0,100.0
+T3,naive_rag,Source text,1,1,1,0,0,100.0
+T3,naive_rag,Source metadata,1,1,0,1,0,0.0
+T3,naive_rag,Overall,1,1,0,1,0,0.0
+T3,modular_rag,Action,1,1,1,0,0,100.0
+T3,modular_rag,Entity/count,1,1,1,0,0,100.0
+T3,modular_rag,Relation,1,1,0,1,0,0.0
+T3,modular_rag,Source text,1,1,1,0,0,100.0
+T3,modular_rag,Source metadata,1,1,1,0,0,100.0
+T3,modular_rag,Overall,1,1,0,1,0,0.0
+T4,rule_based,Action,2,2,2,0,0,100.0
+T4,rule_based,Entity/count,2,2,2,0,0,100.0
+T4,rule_based,Relation,2,2,2,0,0,100.0
+T4,rule_based,Source text,2,2,2,0,0,100.0
+T4,rule_based,Source metadata,2,2,2,0,0,100.0
+T4,rule_based,Overall,2,2,2,0,0,100.0
+T4,naive_rag,Action,2,2,2,0,0,100.0
+T4,naive_rag,Entity/count,2,2,2,0,0,100.0
+T4,naive_rag,Relation,2,2,2,0,0,100.0
+T4,naive_rag,Source text,2,2,2,0,0,100.0
+T4,naive_rag,Source metadata,2,2,0,2,0,0.0
+T4,naive_rag,Overall,2,2,0,2,0,0.0
+T4,modular_rag,Action,2,2,2,0,0,100.0
+T4,modular_rag,Entity/count,2,2,2,0,0,100.0
+T4,modular_rag,Relation,2,2,2,0,0,100.0
+T4,modular_rag,Source text,2,2,2,0,0,100.0
+T4,modular_rag,Source metadata,2,2,2,0,0,100.0
+T4,modular_rag,Overall,2,2,2,0,0,100.0
+T5,rule_based,Action,2,2,2,0,0,100.0
+T5,rule_based,Entity/count,2,2,1,1,0,50.0
+T5,rule_based,Relation,2,2,1,1,0,50.0
+T5,rule_based,Source text,2,2,2,0,0,100.0
+T5,rule_based,Source metadata,2,2,2,0,0,100.0
+T5,rule_based,Overall,2,2,1,1,0,50.0
+T5,naive_rag,Action,2,2,2,0,0,100.0
+T5,naive_rag,Entity/count,2,2,2,0,0,100.0
+T5,naive_rag,Relation,2,2,2,0,0,100.0
+T5,naive_rag,Source text,2,2,2,0,0,100.0
+T5,naive_rag,Source metadata,2,2,0,2,0,0.0
+T5,naive_rag,Overall,2,2,0,2,0,0.0
+T5,modular_rag,Action,2,2,2,0,0,100.0
+T5,modular_rag,Entity/count,2,2,1,1,0,50.0
+T5,modular_rag,Relation,2,2,1,1,0,50.0
+T5,modular_rag,Source text,2,2,2,0,0,100.0
+T5,modular_rag,Source metadata,2,2,2,0,0,100.0
+T5,modular_rag,Overall,2,2,1,1,0,50.0
+T6,rule_based,Action,2,2,2,0,0,100.0
+T6,rule_based,Entity/count,2,2,2,0,0,100.0
+T6,rule_based,Relation,2,2,2,0,0,100.0
+T6,rule_based,Source text,2,2,2,0,0,100.0
+T6,rule_based,Source metadata,2,2,2,0,0,100.0
+T6,rule_based,Overall,2,2,2,0,0,100.0
+T6,naive_rag,Action,2,2,2,0,0,100.0
+T6,naive_rag,Entity/count,2,2,2,0,0,100.0
+T6,naive_rag,Relation,2,2,2,0,0,100.0
+T6,naive_rag,Source text,2,2,2,0,0,100.0
+T6,naive_rag,Source metadata,2,2,0,2,0,0.0
+T6,naive_rag,Overall,2,2,0,2,0,0.0
+T6,modular_rag,Action,2,2,2,0,0,100.0
+T6,modular_rag,Entity/count,2,2,2,0,0,100.0
+T6,modular_rag,Relation,2,2,2,0,0,100.0
+T6,modular_rag,Source text,2,2,2,0,0,100.0
+T6,modular_rag,Source metadata,2,2,2,0,0,100.0
+T6,modular_rag,Overall,2,2,2,0,0,100.0
+T7,rule_based,Action,1,1,1,0,0,100.0
+T7,rule_based,Entity/count,1,1,1,0,0,100.0
+T7,rule_based,Relation,1,1,1,0,0,100.0
+T7,rule_based,Source text,1,1,1,0,0,100.0
+T7,rule_based,Source metadata,1,1,1,0,0,100.0
+T7,rule_based,Overall,1,1,1,0,0,100.0
+T7,naive_rag,Action,1,1,1,0,0,100.0
+T7,naive_rag,Entity/count,1,1,1,0,0,100.0
+T7,naive_rag,Relation,1,1,1,0,0,100.0
+T7,naive_rag,Source text,1,1,1,0,0,100.0
+T7,naive_rag,Source metadata,1,1,0,1,0,0.0
+T7,naive_rag,Overall,1,1,0,1,0,0.0
+T7,modular_rag,Action,1,1,1,0,0,100.0
+T7,modular_rag,Entity/count,1,1,1,0,0,100.0
+T7,modular_rag,Relation,1,1,1,0,0,100.0
+T7,modular_rag,Source text,1,1,1,0,0,100.0
+T7,modular_rag,Source metadata,1,1,1,0,0,100.0
+T7,modular_rag,Overall,1,1,1,0,0,100.0
+T8,rule_based,Action,2,2,2,0,0,100.0
+T8,rule_based,Entity/count,2,0,0,0,2,
+T8,rule_based,Relation,2,0,0,0,2,
+T8,rule_based,Source text,2,0,0,0,2,
+T8,rule_based,Source metadata,2,0,0,0,2,
+T8,rule_based,Overall,2,2,2,0,0,100.0
+T8,naive_rag,Action,2,2,1,1,0,50.0
+T8,naive_rag,Entity/count,2,0,0,0,2,
+T8,naive_rag,Relation,2,0,0,0,2,
+T8,naive_rag,Source text,2,0,0,0,2,
+T8,naive_rag,Source metadata,2,0,0,0,2,
+T8,naive_rag,Overall,2,2,1,1,0,50.0
+T8,modular_rag,Action,2,2,2,0,0,100.0
+T8,modular_rag,Entity/count,2,0,0,0,2,
+T8,modular_rag,Relation,2,0,0,0,2,
+T8,modular_rag,Source text,2,0,0,0,2,
+T8,modular_rag,Source metadata,2,0,0,0,2,
+T8,modular_rag,Overall,2,2,2,0,0,100.0

@@ -1,0 +1,337 @@
+{
+  "dataset_sha256": "e1317a5d27d85426f1e22a0efdb695aacd335a77d79ae9ddd918dd86fa6651ee",
+  "e1": {
+    "pilot": {
+      "n": 20,
+      "strict": [
+        5.0,
+        61.135556
+      ],
+      "normalized": [
+        15.0,
+        69.549337
+      ],
+      "exported_split_sizes": {
+        "train": 1928,
+        "validation": 482
+      }
+    },
+    "pilot_finetuning": {
+      "baseline": {
+        "n": 20,
+        "strict": [
+          5.0,
+          61.135556
+        ],
+        "normalized": [
+          15.0,
+          69.549337
+        ]
+      },
+      "best_checkpoint": {
+        "n": 20,
+        "strict": [
+          20.0,
+          75.096483
+        ],
+        "normalized": [
+          40.0,
+          82.343597
+        ]
+      },
+      "training": {
+        "optimizer_updates": 13,
+        "head_max_abs_change_final": 0.00023098662495613098,
+        "best_epoch": 1,
+        "epochs_completed": 1,
+        "updates_per_epoch": {
+          "1": 13
+        },
+        "log_step_attempts": 13
+      }
+    },
+    "full": {
+      "baseline_dev": {
+        "n": 482,
+        "strict": [
+          10.995851,
+          56.904187
+        ],
+        "normalized": [
+          25.726141,
+          63.447422
+        ]
+      },
+      "best_checkpoint_dev": {
+        "n": 482,
+        "strict": [
+          21.991701,
+          69.926734
+        ],
+        "normalized": [
+          48.340249,
+          77.895128
+        ]
+      },
+      "epoch_1_dev": {
+        "n": 482,
+        "strict": [
+          22.614108,
+          69.000189
+        ],
+        "normalized": [
+          48.13278,
+          76.348171
+        ]
+      },
+      "epoch_2_dev": {
+        "n": 482,
+        "strict": [
+          21.991701,
+          69.926734
+        ],
+        "normalized": [
+          48.340249,
+          77.895128
+        ]
+      },
+      "epoch_3_dev": {
+        "n": 482,
+        "strict": [
+          24.688797,
+          69.859259
+        ],
+        "normalized": [
+          50.207469,
+          77.546399
+        ]
+      },
+      "before_test": {
+        "n": 603,
+        "strict": [
+          15.422886,
+          59.496952
+        ],
+        "normalized": [
+          30.182421,
+          65.05657
+        ]
+      },
+      "after_test": {
+        "n": 603,
+        "strict": [
+          30.016584,
+          71.852935
+        ],
+        "normalized": [
+          55.721393,
+          77.968399
+        ]
+      },
+      "training": {
+        "optimizer_updates": 760,
+        "head_max_abs_change_final": 0.00238836370408535,
+        "best_epoch": 2,
+        "epochs_completed": 3,
+        "updates_per_epoch": {
+          "1": 252,
+          "2": 254,
+          "3": 254
+        },
+        "log_step_attempts": 762
+      },
+      "split_sizes": {
+        "train": 1928,
+        "validation": 482,
+        "test": 603
+      }
+    }
+  },
+  "e2": {
+    "shared_members_different": [],
+    "M1_dev": {
+      "n": 37,
+      "strict": [
+        0,
+        54.506233
+      ],
+      "normalized": [
+        59.459459,
+        75.259633
+      ]
+    },
+    "M2_best_dev": {
+      "n": 37,
+      "strict": [
+        0,
+        67.342342
+      ],
+      "normalized": [
+        100,
+        100.0
+      ]
+    },
+    "fine_tuned_only_terminal_period_exact": 0,
+    "fine_tuned_only_terminal_period_after_trim": 37,
+    "fine_tuned_has_leading_space": 37,
+    "M2_epoch_1_dev": {
+      "n": 37,
+      "strict": [
+        0,
+        67.342342
+      ],
+      "normalized": [
+        100,
+        100.0
+      ]
+    },
+    "M2_epoch_2_dev": {
+      "n": 37,
+      "strict": [
+        0,
+        67.342342
+      ],
+      "normalized": [
+        100,
+        100.0
+      ]
+    },
+    "M2_epoch_3_dev": {
+      "n": 37,
+      "strict": [
+        0,
+        67.342342
+      ],
+      "normalized": [
+        100,
+        100.0
+      ]
+    },
+    "training": {
+      "optimizer_updates": 48,
+      "expected_updates": 48,
+      "skipped_updates": 0,
+      "best_epoch": 1,
+      "epochs_completed": 3,
+      "head_max_abs_change_final": 0.0006238259375095367,
+      "updates_per_epoch": {
+        "1": 16,
+        "2": 16,
+        "3": 16
+      },
+      "log_step_attempts": 48
+    },
+    "audits": {
+      "rerun": {
+        "train": {
+          "exact_boundaries": 126,
+          "overhang": 0
+        },
+        "dev": {
+          "exact_boundaries": 37,
+          "overhang": 0
+        }
+      },
+      "full": {
+        "train": {
+          "exact_boundaries": 126,
+          "overhang": 0
+        },
+        "dev": {
+          "exact_boundaries": 37,
+          "overhang": 0
+        }
+      }
+    },
+    "context_only_reader": {
+      "train": {
+        "n": 126,
+        "coverage": 126,
+        "strict": [
+          100,
+          100.0
+        ],
+        "normalized": [
+          100,
+          100.0
+        ],
+        "types": {
+          "T1": 126
+        }
+      },
+      "dev": {
+        "n": 37,
+        "coverage": 37,
+        "strict": [
+          100,
+          100.0
+        ],
+        "normalized": [
+          100,
+          100.0
+        ],
+        "types": {
+          "T1": 37
+        }
+      }
+    }
+  },
+  "e3": {
+    "methods": {
+      "rule_based": {
+        "model": "rule_based",
+        "attempted": 50,
+        "api_success": 50,
+        "api_errors": 0,
+        "no_answer": 1,
+        "latency_mean_ms": 32.24162,
+        "p50_ms": 33.581,
+        "p95_nearest_rank_ms": 50.095,
+        "rows_with_tokens": 0,
+        "scoped_rows": 49
+      },
+      "naive_rag": {
+        "model": "naive_rag",
+        "attempted": 50,
+        "api_success": 50,
+        "api_errors": 0,
+        "no_answer": 3,
+        "latency_mean_ms": 2106.50764,
+        "p50_ms": 1947.068,
+        "p95_nearest_rank_ms": 3628.861,
+        "rows_with_tokens": 50,
+        "scoped_rows": 49
+      },
+      "modular_rag": {
+        "model": "modular_rag",
+        "attempted": 50,
+        "api_success": 50,
+        "api_errors": 0,
+        "no_answer": 1,
+        "latency_mean_ms": 68.68993999999999,
+        "p50_ms": 32.0145,
+        "p95_nearest_rank_ms": 45.188,
+        "rows_with_tokens": 1,
+        "scoped_rows": 49
+      }
+    },
+    "scope_policy": "Use supplied province_code; omit for Ngoài phạm vi",
+    "http_codes": {
+      "200": 150
+    },
+    "distinct_log_ids": 150,
+    "source_hash_matches": {
+      "backend/src/controllers/qa.controller.js": true,
+      "backend/src/services/llmProviders.js": true,
+      "backend/src/utils/lookupNormalize.js": true,
+      "backend/package.json": true,
+      "backend/package-lock.json": true,
+      "embedding_service/requirements.txt": true
+    },
+    "runner_hash_matches": false,
+    "runner_hash_matches_after_lf_conversion": true,
+    "gold_answers_requiring_nfc": 24,
+    "manifest_commit": "edd01fd30d0e1baff5b50bee38e85fabbe41769b",
+    "dirty": true
+  }
+}
