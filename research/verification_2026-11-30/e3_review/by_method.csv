@@ -1,0 +1,19 @@
+﻿group,model,criterion,total,applicable,pass,fail,not_applicable,pass_pct
+,rule_based,Action,50,50,50,0,0,100.0
+,rule_based,Entity/count,50,48,47,1,2,97.9167
+,rule_based,Relation,50,48,46,2,2,95.8333
+,rule_based,Source text,50,48,48,0,2,100.0
+,rule_based,Source metadata,50,48,48,0,2,100.0
+,rule_based,Overall,50,50,48,2,0,96.0
+,naive_rag,Action,50,50,47,3,0,94.0
+,naive_rag,Entity/count,50,48,46,2,2,95.8333
+,naive_rag,Relation,50,48,46,2,2,95.8333
+,naive_rag,Source text,50,48,46,2,2,95.8333
+,naive_rag,Source metadata,50,48,0,48,2,0.0
+,naive_rag,Overall,50,50,1,49,0,2.0
+,modular_rag,Action,50,50,50,0,0,100.0
+,modular_rag,Entity/count,50,48,47,1,2,97.9167
+,modular_rag,Relation,50,48,46,2,2,95.8333
+,modular_rag,Source text,50,48,48,0,2,100.0
+,modular_rag,Source metadata,50,48,48,0,2,100.0
+,modular_rag,Overall,50,50,48,2,0,96.0
