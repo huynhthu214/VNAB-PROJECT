@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "commit": "1b5121cb7dce19c410bb0ef0825fc78dd3663236",
+  "source": "research/verification_2026-11-30/audit_saved.py",
+  "release_sha256": "e1317a5d27d85426f1e22a0efdb695aacd335a77d79ae9ddd918dd86fa6651ee",
+  "prediction_zip_sha256": "33dfe426d1f63bdda4f877fa4a42ec0819320d3c965b71eb559b78a0ccebc465",
+  "context_only": {
+    "train": {
+      "n": 126,
+      "strict": {
+        "em_percent": 100,
+        "f1_percent": 100.0
+      },
+      "strict_exact": 126,
+      "normalized": {
+        "em_percent": 100,
+        "f1_percent": 100.0
+      }
+    },
+    "dev": {
+      "n": 37,
+      "strict": {
+        "em_percent": 100,
+        "f1_percent": 100.0
+      },
+      "strict_exact": 37,
+      "normalized": {
+        "em_percent": 100,
+        "f1_percent": 100.0
+      }
+    }
+  },
+  "dev": {
+    "M1_dev": {
+      "n": 37,
+      "strict": {
+        "em_percent": 0,
+        "f1_percent": 54.506233035644804
+      },
+      "strict_exact": 0,
+      "normalized": {
+        "em_percent": 59.45945945945946,
+        "f1_percent": 75.25963349492761
+      }
+    },
+    "M2_best_dev": {
+      "n": 37,
+      "strict": {
+        "em_percent": 0,
+        "f1_percent": 67.34234234234235
+      },
+      "strict_exact": 0,
+      "normalized": {
+        "em_percent": 100,
+        "f1_percent": 100.0
+      }
+    }
+  },
+  "comparisons": {
+    "exact_source_functions": 4,
+    "saved_model_predictions": 74,
+    "notebook05_and_grader_strict_equivalent": true,
+    "reader_fixtures": 4,
+    "metric_fixtures": 8
+  }
+}
