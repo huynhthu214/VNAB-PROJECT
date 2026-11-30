@@ -1,0 +1,98 @@
+{
+  "captured_utc": "2026-11-30T05:13:13.069Z",
+  "status": "PASS",
+  "locked": false,
+  "reference_file": "E3_runtime_evidence.json",
+  "reference_file_sha256": "a3d833eed09e572c119caf601a69bdc433f4f4d9fd5751d182fe3f86bbf8ff62",
+  "live_db": "done_team_db",
+  "restored_db": "vnab_e3_restore_check_20261130",
+  "checks": [
+    {
+      "table_name": "admin_units_new",
+      "live_count": 854,
+      "restore_count": 854,
+      "live_sha256": "8bd97366cba66b12936f3d75eb69cd73b35d248456c634b1590987d7167ddd96",
+      "restore_sha256": "8bd97366cba66b12936f3d75eb69cd73b35d248456c634b1590987d7167ddd96",
+      "reference_sha256": "8bd97366cba66b12936f3d75eb69cd73b35d248456c634b1590987d7167ddd96",
+      "match": true
+    },
+    {
+      "table_name": "admin_units_old",
+      "live_count": 2376,
+      "restore_count": 2376,
+      "live_sha256": "72cb85dd71381e6ca91b268221aeb376c889584a9b48da7d14c3a0ad01fe27cc",
+      "restore_sha256": "72cb85dd71381e6ca91b268221aeb376c889584a9b48da7d14c3a0ad01fe27cc",
+      "reference_sha256": "72cb85dd71381e6ca91b268221aeb376c889584a9b48da7d14c3a0ad01fe27cc",
+      "match": true
+    },
+    {
+      "table_name": "document_chunks",
+      "live_count": 3298,
+      "restore_count": 3298,
+      "live_sha256": "a71d3fdf29b2a9bf5dad75618aa6283d125792906e714cf9e2654fdce36238dc",
+      "restore_sha256": "a71d3fdf29b2a9bf5dad75618aa6283d125792906e714cf9e2654fdce36238dc",
+      "reference_sha256": "a71d3fdf29b2a9bf5dad75618aa6283d125792906e714cf9e2654fdce36238dc",
+      "match": true
+    },
+    {
+      "table_name": "legal_documents",
+      "live_count": 13,
+      "restore_count": 13,
+      "live_sha256": "d0fb0b645e4114adb6bf6243beff910cf3175ddf48ee0ecdd768afbc325d2331",
+      "restore_sha256": "d0fb0b645e4114adb6bf6243beff910cf3175ddf48ee0ecdd768afbc325d2331",
+      "reference_sha256": "d0fb0b645e4114adb6bf6243beff910cf3175ddf48ee0ecdd768afbc325d2331",
+      "match": true
+    },
+    {
+      "table_name": "province_mapping",
+      "live_count": 19,
+      "restore_count": 19,
+      "live_sha256": "67d10dcdad5d28487b6ef056ee9d3c4c1152be5540773ccdb22f35f55124770b",
+      "restore_sha256": "67d10dcdad5d28487b6ef056ee9d3c4c1152be5540773ccdb22f35f55124770b",
+      "reference_sha256": "67d10dcdad5d28487b6ef056ee9d3c4c1152be5540773ccdb22f35f55124770b",
+      "match": true
+    },
+    {
+      "table_name": "provinces_new",
+      "live_count": 8,
+      "restore_count": 8,
+      "live_sha256": "2e96101942b9e09cf0e827c813c63a9d5b77b16e8670f7b2b5484ab57f0f4e6f",
+      "restore_sha256": "2e96101942b9e09cf0e827c813c63a9d5b77b16e8670f7b2b5484ab57f0f4e6f",
+      "reference_sha256": "2e96101942b9e09cf0e827c813c63a9d5b77b16e8670f7b2b5484ab57f0f4e6f",
+      "match": true
+    },
+    {
+      "table_name": "provinces_old",
+      "live_count": 19,
+      "restore_count": 19,
+      "live_sha256": "b20c1a4ffe2dab04d7623f156f9835a7489e36cd89c96d81c686532934bc2005",
+      "restore_sha256": "b20c1a4ffe2dab04d7623f156f9835a7489e36cd89c96d81c686532934bc2005",
+      "reference_sha256": "b20c1a4ffe2dab04d7623f156f9835a7489e36cd89c96d81c686532934bc2005",
+      "match": true
+    },
+    {
+      "table_name": "unit_mapping",
+      "live_count": 2487,
+      "restore_count": 2487,
+      "live_sha256": "eabc7f6c0ef4d9d606409ecc8f4da177c9ff87f6f786058606de1b0e04f94519",
+      "restore_sha256": "eabc7f6c0ef4d9d606409ecc8f4da177c9ff87f6f786058606de1b0e04f94519",
+      "reference_sha256": "eabc7f6c0ef4d9d606409ecc8f4da177c9ff87f6f786058606de1b0e04f94519",
+      "match": true
+    }
+  ],
+  "table_match": true,
+  "index_definitions_match": true,
+  "extensions_match": true,
+  "server_version_match": true,
+  "live_fingerprint": "b1692d0b30e6ad6fca0dd22210515c9f5fbecbb38b4d49f6f18f635636ad524a",
+  "restored_fingerprint": "b1692d0b30e6ad6fca0dd22210515c9f5fbecbb38b4d49f6f18f635636ad524a",
+  "reference_fingerprint": "b1692d0b30e6ad6fca0dd22210515c9f5fbecbb38b4d49f6f18f635636ad524a",
+  "fingerprint_match": true,
+  "restored_qa_logs_count": 0,
+  "notes": [
+    "Same SQL and canonicalization as collect_e3_fingerprint.cjs.",
+    "Index definitions are compared, not physical HNSW graph or query execution plans.",
+    "Eight active tables only; backup tables excluded.",
+    "No historical dev fingerprint is available."
+  ]
+}

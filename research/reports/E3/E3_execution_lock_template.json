@@ -1,0 +1,65 @@
+{
+  "status": "PRE_LOCK_NOT_AUTHORIZED",
+  "locked": false,
+  "review_reconciled": true,
+  "server_db_verified": false,
+  "method_lock_approved": false,
+  "runtime_reviewed": false,
+  "provider_authorized": false,
+  "qa_logging_authorized": false,
+  "split_manifest_verified": false,
+  "approved_by": "",
+  "approved_by_members": [],
+  "budget_approval_reference": "",
+  "protocol": "province-assisted",
+  "demo_method": "rule_based",
+  "provider": "gemini",
+  "models": [
+    "rule_based",
+    "naive_rag",
+    "modular_rag"
+  ],
+  "interval_seconds": 15.0,
+  "max_requests_by_split": {
+    "main": 228,
+    "challenge": 72
+  },
+  "dataset_sha256": "e1317a5d27d85426f1e22a0efdb695aacd335a77d79ae9ddd918dd86fa6651ee",
+  "source_hashes": {
+    "backend/src/controllers/qa.controller.js": "f9d165eaff5426b1cc32f8d424c4e149f251491e2e844b4de911f74ea2d96a09",
+    "backend/src/services/llmProviders.js": "c113b0e4f6f8fed6d402467637d3be63f5521ecc9f5b8f4d090030fc51328176",
+    "backend/src/utils/lookupNormalize.js": "7222ec6f4fce0542881080ed1406b240b4785157b7a24a53d9288a869024906b",
+    "backend/package.json": "ecf8deb474fb801624ad4ff13ea2f91c7abb867185ebb22ef16806d5d02c56b3",
+    "backend/package-lock.json": "e01c67114785613f8cbd91cdb153ddf45effeddb40e740c4737629e4a1552661",
+    "embedding_service/requirements.txt": "924b140af4959e71b50031120484c9d56aa12168e18a7a54982197c33335849f",
+    "embedding_service/app.py": "6050ac73c7c0ea07b3609acf5e475ada993010efce8359b9fe22633f9721f302",
+    "backend/src/config/db.js": "bd1c1ce4cbcb4fefe7644ec873a9170091c83a376c358cffb301eaa5ede6ad5c"
+  },
+  "config_sha256": "1dd034377aa2e2c88fb6f35ea411d78e6683d7081e2babb6f7c44cc0f8d13ff6",
+  "rubric_sha256": "60b5fdc732d9867024812763576a2113c6ea57c7152fa4dfdf8cf46cd5cbdbc2",
+  "runtime_evidence_sha256": "a3d833eed09e572c119caf601a69bdc433f4f4d9fd5751d182fe3f86bbf8ff62",
+  "restore_evidence_sha256": "7528f6f7ecc5e37a0690f1d95149bffbd0ca66ee77da509cc45706c156afd323",
+  "database_snapshot_sha256": "345a041bceabf7af68367db1f2981434060965027ed06a98e57a39001e60cc0d",
+  "knowledge_fingerprint_sha256": "b1692d0b30e6ad6fca0dd22210515c9f5fbecbb38b4d49f6f18f635636ad524a",
+  "original_runner_sha256": "7fb390cbecb6a05e0eb75637c76a00dcd0affbed369423001d8996c9fa6df2be",
+  "runner_sha256": "b541ac1bf25f0e40ee83017347a49eeeae7a6186446e738c1cde7379059648e5",
+  "collector_sha256": "738bc4dd9bb7b839760f4cba785d740491b103cf58aebdae201dba7af0037ed6",
+  "input_sha256": {
+    "main": null,
+    "challenge": null
+  },
+  "challenge_overlap_acknowledged": false,
+  "limitations": [
+    "No historical dev fingerprint; current data matches restore.",
+    "Runtime process identity not established by probe; startup and health observed separately.",
+    "Embedding cache refs/main only; not proof of loaded model or historical vectors.",
+    "Provider alias only; actual revision/defaults and billed tokens unavailable.",
+    "Budget money cap external, not enforced by runner; no automatic retries at client.",
+    "HNSW definitions match, physical graph not verified.",
+    "No guarantee against mid-run mutations reverted before post-check; isolate and prohibit writes."
+  ],
+  "embedding_cache_refs": {
+    "BAAI/bge-m3": "5617a9f61b028005a4858fdac845db406aefb181",
+    "BAAI/bge-reranker-v2-m3": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+  }
+}
