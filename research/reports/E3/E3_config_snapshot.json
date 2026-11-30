@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "status": "pre_lock_snapshot",
+  "locked": false,
+  "snapshot_date_local": "2026-11-29",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "purpose": "E3 reproducibility record before independent test; not proof of historical database identity",
+  "evidence": {
+    "database_and_current_environment": "User-provided PowerShell output, 2026-11-29",
+    "dev_run": "dev_20261128_101607_823441.zip / manifest.json",
+    "source_files": [
+      "llmProviders.js",
+      "app.py",
+      "db.js",
+      "requirements.txt",
+      "qa.controller(1).js",
+      "schema.sql"
+    ],
+    "plan": "Ke_hoach_v2.docx sections 03-05"
+  },
+  "git": {
+    "dev_commit": "edd01fd30d0e1baff5b50bee38e85fabbe41769b",
+    "dev_dirty": true,
+    "current_branch_reported": "research/dataset",
+    "current_commit_short_reported": "d003527",
+    "current_commit_full": null,
+    "current_worktree_clean": false,
+    "note": "Two untracked review CSVs at last git status; later snapshot files created; do not publish independent reviews before Vi completes."
+  },
+  "source_verification": {
+    "dev_sha256": {
+      "backend/src/controllers/qa.controller.js": "f9d165eaff5426b1cc32f8d424c4e149f251491e2e844b4de911f74ea2d96a09",
+      "backend/src/services/llmProviders.js": "c113b0e4f6f8fed6d402467637d3be63f5521ecc9f5b8f4d090030fc51328176",
+      "backend/src/utils/lookupNormalize.js": "7222ec6f4fce0542881080ed1406b240b4785157b7a24a53d9288a869024906b",
+      "backend/package.json": "ecf8deb474fb801624ad4ff13ea2f91c7abb867185ebb22ef16806d5d02c56b3",
+      "backend/package-lock.json": "e01c67114785613f8cbd91cdb153ddf45effeddb40e740c4737629e4a1552661",
+      "embedding_service/requirements.txt": "924b140af4959e71b50031120484c9d56aa12168e18a7a54982197c33335849f"
+    },
+    "current_match_reported": {
+      "backend/src/controllers/qa.controller.js": true,
+      "backend/src/services/llmProviders.js": true,
+      "backend/src/utils/lookupNormalize.js": true,
+      "backend/package.json": true,
+      "backend/package-lock.json": true,
+      "embedding_service/requirements.txt": true
+    },
+    "dev_runner_sha256": "0f97f6d071c15b160cf2621df5a6b042fb3edc84767c5fdeaab103cda91092b9",
+    "uploaded_runner_matches_dev": true,
+    "additional_uploaded_hashes_not_in_dev_manifest": {
+      "embedding_service/app.py": "6050ac73c7c0ea07b3609acf5e475ada993010efce8359b9fe22633f9721f302",
+      "backend/src/config/db.js": "bd1c1ce4cbcb4fefe7644ec873a9170091c83a376c358cffb301eaa5ede6ad5c"
+    },
+    "additional_hashes_verified_on_user_machine": false
+  },
+  "dev_protocol": {
+    "mode": "dev",
+    "split": "dev",
+    "dataset_sha256": "e1317a5d27d85426f1e22a0efdb695aacd335a77d79ae9ddd918dd86fa6651ee",
+    "provider": "gemini",
+    "models": [
+      "rule_based",
+      "naive_rag",
+      "modular_rag"
+    ],
+    "api": "http://localhost:3000/api/v1",
+    "interval_seconds": 15.0,
+    "question_count": 50,
+    "expected_rows": 150,
+    "scope_policy": "Use supplied province_code; omit for Ngoài phạm vi",
+    "timing": "Client wall time, sequential, no controlled warmup, no retry",
+    "server_flags": "Record actual server startup settings separately; runner cannot verify them"
+  },
+  "server_flags_reported_from_prior_startup": {
+    "NORMALIZE_VN": "true",
+    "LOOKUP_NORMALIZE": null,
+    "M3_flags": null,
+    "note": "Reported prior startup; recheck actual server before test; null denotes not set/reported undefined."
+  },
+  "llm": {
+    "provider": "gemini",
+    "configured_model": "gemini-3.5-flash-lite",
+    "thinking_level_requested": "medium",
+    "temperature": null,
+    "max_output_tokens": null,
+    "seed": null,
+    "provider_resolved_model_revision": null,
+    "thinking_level_effective_verified": false,
+    "retry_on_429_max": 2,
+    "base_backoff_ms": 5000,
+    "max_server_wait_ms_per_retry": 30000,
+    "client_runner_retry": false,
+    "note": "Model alias and requested thinking level from source, provider defaults/revision and effective thinking not verified. Reported input/output tokens do not establish total billed tokens."
+  },
+  "embedding": {
+    "configured_model": "BAAI/bge-m3",
+    "database_model_label": "bge-m3",
+    "dimension": 1024,
+    "revision": null,
+    "reranker_configured": "BAAI/bge-reranker-v2-m3",
+    "reranker_used_in_E3": false,
+    "reranker_revision": null,
+    "endpoint": "/embed",
+    "port": 8001,
+    "requirements_pinned": false
+  },
+  "retrieval": {
+    "rule_based": {
+      "structured_lookup": true,
+      "llm": false
+    },
+    "naive_rag": {
+      "vector_top_k": 5,
+      "cosine_similarity_strictly_greater_than": 0.4,
+      "fallback_unscoped_if_no_scoped_rows": true
+    },
+    "modular_rag": {
+      "structured_first": true,
+      "keyword_top_k": 5,
+      "vector_top_k": 5,
+      "rrf_k": 60,
+      "fused_top_k": 5,
+      "explicit_similarity_threshold": null,
+      "reranking": false
+    },
+    "note": "Same supplied province_code and KB, but retrieval/fallback scope policies differ by implementation; do not claim identical retrieval."
+  },
+  "environment_current_reported": {
+    "node": "24.13.0",
+    "npm": "11.6.2",
+    "python": "3.12.0",
+    "git": "2.47.1.windows.1",
+    "docker": "29.0.1",
+    "fastapi": "0.141.1",
+    "uvicorn": "0.52.1",
+    "sentence-transformers": "5.7.0",
+    "torch": "2.13.0",
+    "transformers": "5.14.1",
+    "pip_freeze_file": "embedding_environment.txt",
+    "runtime_identity_verified": false
+  },
+  "database": {
+    "container": "done_team_db",
+    "database": "done_team_db",
+    "image_tag": "pgvector/pgvector:pg16",
+    "image_digest": null,
+    "postgresql": "16.14",
+    "extensions": {
+      "plpgsql": "1.0",
+      "vector": "0.8.6",
+      "pg_trgm": "1.6",
+      "unaccent": "1.1"
+    },
+    "port": 5432,
+    "backend_connection_verified": false,
+    "table_counts": {
+      "legal_documents": 13,
+      "provinces_old": 19,
+      "provinces_new": 8,
+      "province_mapping": 19,
+      "admin_units_old": 2376,
+      "admin_units_new": 854,
+      "unit_mapping": 2487,
+      "document_chunks": 3298
+    },
+    "new_admin_units_by_province": {
+      "Thành phố Cần Thơ": 103,
+      "Tỉnh An Giang": 102,
+      "Tỉnh Cà Mau": 64,
+      "Tỉnh Đồng Nai": 95,
+      "Tỉnh Đồng Tháp": 102,
+      "Tỉnh Tây Ninh": 96,
+      "Tỉnh Vĩnh Long": 124,
+      "TP. Hồ Chí Minh": 168
+    },
+    "embedding_groups": [
+      {
+        "model": "bge-m3",
+        "dimensions": 1024,
+        "count": 3298
+      }
+    ],
+    "archive": {
+      "filename": "database_snapshot.dump",
+      "bytes": 50131445,
+      "sha256_reported": "345a041bceabf7af68367db1f2981434060965027ed06a98e57a39001e60cc0d",
+      "pg_dump_exit_code": 0,
+      "format": "custom",
+      "table_data_entries": [
+        "legal_documents",
+        "provinces_old",
+        "provinces_new",
+        "province_mapping",
+        "admin_units_old",
+        "admin_units_new",
+        "unit_mapping",
+        "document_chunks",
+        "document_chunks_backup",
+        "document_chunks_backup_20261015"
+      ],
+      "excluded_table_data": [
+        "public.qa_logs"
+      ],
+      "extra_backup_table_counts": null,
+      "restore_tested": false,
+      "archive_bytes_independently_verified": false,
+      "storage": "local; private backup recommended",
+      "historical_dev_database_identity_verified": false
+    }
+  },
+  "pending_before_e3_test": [
+    "Confirm backend DATABASE_URL points to the inventoried database without exposing credentials",
+    "Confirm actual embedding interpreter, installed versions and model revisions if available; document unavailable values",
+    "Check current hashes of app.py, db.js and runner, full git commit, and actual startup flags",
+    "Confirm database is unchanged before test; verify archive hash and ideally restore on isolated database",
+    "Complete independent dev review reconciliation and lock rubric/demo choice before seeing test labels",
+    "Record test input manifest and verify group disjointness without exposing gold to inference"
+  ],
+  "decisions": [
+    "Keep current full archive including two backup tables; no database mutations",
+    "Keep dump outside Git; publish only nonsecret metadata after checking content",
+    "Continue E2 runner preparation independently of pending E3 lock"
+  ]
+}

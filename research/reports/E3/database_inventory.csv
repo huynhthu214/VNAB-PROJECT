@@ -1,0 +1,22 @@
+﻿category,name,metric,value,unit,source,note
+table,legal_documents,row_count,13,rows,User SQL output 2026-11-29,Includes synthetic documents if present
+table,provinces_old,row_count,19,rows,User SQL output 2026-11-29,
+table,provinces_new,row_count,8,rows,User SQL output 2026-11-29,
+table,province_mapping,row_count,19,rows,User SQL output 2026-11-29,
+table,admin_units_old,row_count,2376,rows,User SQL output 2026-11-29,
+table,admin_units_new,row_count,854,rows,User SQL output 2026-11-29,
+table,unit_mapping,row_count,2487,rows,User SQL output 2026-11-29,
+table,document_chunks,row_count,3298,rows,User SQL output 2026-11-29,
+province,Thành phố Cần Thơ,new_admin_units,103,units,User SQL output 2026-11-29,
+province,Tỉnh An Giang,new_admin_units,102,units,User SQL output 2026-11-29,
+province,Tỉnh Cà Mau,new_admin_units,64,units,User SQL output 2026-11-29,
+province,Tỉnh Đồng Nai,new_admin_units,95,units,User SQL output 2026-11-29,
+province,Tỉnh Đồng Tháp,new_admin_units,102,units,User SQL output 2026-11-29,
+province,Tỉnh Tây Ninh,new_admin_units,96,units,User SQL output 2026-11-29,
+province,Tỉnh Vĩnh Long,new_admin_units,124,units,User SQL output 2026-11-29,
+province,TP. Hồ Chí Minh,new_admin_units,168,units,User SQL output 2026-11-29,
+embedding,bge-m3,embedded_chunks,3298,chunks,User SQL output 2026-11-29,Completeness only; model revision not verified
+embedding,bge-m3,missing_embeddings,0,chunks,User SQL output 2026-11-29,Completeness only; model revision not verified
+embedding,bge-m3,embedding_dimensions,1024,dimensions,User SQL output 2026-11-29,Completeness only; model revision not verified
+archive_extra_table,document_chunks_backup,row_count,,rows,User pg_restore -l output,Data entry present; count not measured
+archive_extra_table,document_chunks_backup_20261015,row_count,,rows,User pg_restore -l output,Data entry present; count not measured
