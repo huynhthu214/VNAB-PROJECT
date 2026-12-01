@@ -1,5 +1,6 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const { CohereClientV2 } = require("cohere-ai");
+const telemetry = require("./e3Telemetry");
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const cohere = new CohereClientV2({ token: process.env.COHERE_API_KEY });
@@ -44,7 +45,7 @@ function isMonthlyQuotaError(err) {
   return /calls\s*\/\s*month/i.test(msg);
 }
 
-async function callGemini(systemPrompt, question) {
+async function callGemini(systemPrompt, question, attempt = 0, retryWaitMsSoFar = 0) {
   const model = genAI.getGenerativeModel({
     model: "gemini-3.5-flash-lite",
     systemInstruction: systemPrompt,
@@ -52,13 +53,25 @@ async function callGemini(systemPrompt, question) {
       thinkingConfig: { thinkingLevel: "medium" }, // suy luận vừa phải, tiết kiệm token/thời gian
     },
   });
-  const result = await model.generateContent(question);
-  const usage = result.response.usageMetadata;
-  return {
-    text: result.response.text(),
-    input_tokens: usage?.promptTokenCount ?? null,
-    output_tokens: usage?.candidatesTokenCount ?? null,
-  };
+  const ticket = telemetry.begin(attempt, retryWaitMsSoFar);
+  let usage, version, error, succeeded = false;
+  try {
+    const result = await model.generateContent(question);
+    usage = result.response.usageMetadata;
+    version = ticket ? result.response.modelVersion : null;
+    const answer = {
+      text: result.response.text(),
+      input_tokens: usage?.promptTokenCount ?? null,
+      output_tokens: usage?.candidatesTokenCount ?? null,
+    };
+    succeeded = true;
+    return answer;
+  } catch (err) {
+    error = err;
+    throw err;
+  } finally {
+    telemetry.end(ticket, usage, version, error, succeeded);
+  }
 }
 
 async function callCohere(systemPrompt, question) {
@@ -114,7 +127,7 @@ async function callLLM(
   const fn = PROVIDERS[providerName];
   if (!fn) throw new Error(`Provider không hợp lệ: ${providerName}`);
   try {
-    const result = await fn(systemPrompt, question);
+    const result = await fn(systemPrompt, question, attempt, retryWaitMsSoFar);
     return { ...result, retry_wait_ms: retryWaitMsSoFar };
   } catch (err) {
     if (isRateLimitError(err)) {
@@ -142,6 +155,22 @@ async function callLLM(
       throw new RateLimitError(
         `Vượt giới hạn tần suất: ${providerName}`,
         retryAfterMs,
+      );
+    }
+    // V4 E3-only: retry explicit Gemini 503, sharing the existing 429 retry cap.
+    // No additional HTTP retries, no retry for other 5xx or unknown transport failures.
+    if (providerName === "gemini" && process.env.E3_TELEMETRY_CONFIG &&
+        (err.status ?? err.response?.status) === 503) {
+      const hint = getRetryAfterMs(err);
+      if (attempt < MAX_LLM_RETRIES && !(hint > MAX_SERVER_SIDE_WAIT_MS)) {
+        const waitMs = Math.max(BASE_BACKOFF_MS * Math.pow(2, attempt),
+          Number.isFinite(hint) && hint >= 0 ? hint : 0);
+        await new Promise((r) => setTimeout(r, waitMs));
+        return callLLM(providerName, systemPrompt, question,
+          attempt + 1, retryWaitMsSoFar + waitMs);
+      }
+      throw new ServiceUnavailableError(
+        `Không kết nối được LLM provider: ${providerName}`,
       );
     }
     if (isMonthlyQuotaError(err)) {
