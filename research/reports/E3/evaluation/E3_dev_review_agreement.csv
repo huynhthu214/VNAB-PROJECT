@@ -1,0 +1,7 @@
+﻿criterion,paired,agreements,disagreements,agreement_pct,cohens_kappa,both_blank,one_blank,both_0,both_1,thu_1_vi_0,thu_0_vi_1
+action_ok,150,150,0,100.0,1.0,0,0,3,147,0,0
+entity_or_count_ok,144,144,0,100.0,1.0,6,0,4,140,0,0
+relation_coverage_ok,144,144,0,100.0,1.0,6,0,6,138,0,0
+source_text_ok,144,144,0,100.0,1.0,6,0,2,142,0,0
+source_metadata_ok,144,144,0,100.0,1.0,6,0,48,96,0,0
+overall_strict_ok,150,104,46,69.33333333,0.1644466,0,0,7,97,46,0

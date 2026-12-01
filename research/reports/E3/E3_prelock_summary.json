@@ -1,0 +1,51 @@
+{
+  "status": "PRE_LOCK",
+  "locked": false,
+  "date_local": "2026-11-30",
+  "protocol": "province-assisted",
+  "demo_method": "rule_based",
+  "rubric": "v1.0; LMSA primary, ASA secondary",
+  "runtime_evidence_sha256": "a3d833eed09e572c119caf601a69bdc433f4f4d9fd5751d182fe3f86bbf8ff62",
+  "restore_evidence_sha256": "7528f6f7ecc5e37a0690f1d95149bffbd0ca66ee77da509cc45706c156afd323",
+  "knowledge_fingerprint_sha256": "b1692d0b30e6ad6fca0dd22210515c9f5fbecbb38b4d49f6f18f635636ad524a",
+  "source_hashes_match": "9/9",
+  "restore": "PASS; eight active tables, indexes definitions, extension/version, qa_logs empty",
+  "provider": {
+    "configured_model": "gemini-3.5-flash-lite",
+    "thinking_level_requested": "medium",
+    "resolved_revision": null,
+    "provider_and_logging_approved": false
+  },
+  "embedding": {
+    "model": "BAAI/bge-m3",
+    "dimension": 1024,
+    "cache_main": "5617a9f61b028005a4858fdac845db406aefb181",
+    "reranker_cache_main": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "loaded_revision_verified": false,
+    "libraries": {
+      "fastapi": "0.141.1",
+      "uvicorn": "0.52.1",
+      "sentence-transformers": "5.7.0",
+      "torch": "2.13.0",
+      "transformers": "5.14.1"
+    }
+  },
+  "runtime_flags": {
+    "NORMALIZE_VN": "true",
+    "LOOKUP_NORMALIZE": null,
+    "M3_REWRITE": null,
+    "M3_RERANK": null,
+    "M3_CONTEXT_K": null,
+    "M3_SYNTH_ALL": null,
+    "M3_LLM_QUESTION": null,
+    "M3_SAFE_REWRITE": null,
+    "DEBUG_PROMPT_LOG": null
+  },
+  "actual_startup_and_health": "User supplied output: NORMALIZE_VN true; health status ok, db connected; probe does not identify live process",
+  "remaining": [
+    "Both review and authorize protocol/runner/limitations; confirm provider budget and private logging",
+    "Agree exact split manifest/input hashes before execution",
+    "Run guarded offline check locally; no formal test yet",
+    "Preserve original snapshot; no historical dev fingerprint"
+  ]
+}

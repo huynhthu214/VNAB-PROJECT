@@ -1,0 +1,472 @@
+{
+  "captured_utc": "2026-11-30T04:42:10.100Z",
+  "locked": false,
+  "git_commit": "939fb3b3f21faecd36be23d6bf1c8c74a6557da2",
+  "backend_config_and_docker_fingerprint_match": true,
+  "backend_config_db": {
+    "tables": [
+      {
+        "sha256": "8bd97366cba66b12936f3d75eb69cd73b35d248456c634b1590987d7167ddd96",
+        "row_count": 854,
+        "table_name": "admin_units_new"
+      },
+      {
+        "sha256": "72cb85dd71381e6ca91b268221aeb376c889584a9b48da7d14c3a0ad01fe27cc",
+        "row_count": 2376,
+        "table_name": "admin_units_old"
+      },
+      {
+        "sha256": "a71d3fdf29b2a9bf5dad75618aa6283d125792906e714cf9e2654fdce36238dc",
+        "row_count": 3298,
+        "table_name": "document_chunks"
+      },
+      {
+        "sha256": "d0fb0b645e4114adb6bf6243beff910cf3175ddf48ee0ecdd768afbc325d2331",
+        "row_count": 13,
+        "table_name": "legal_documents"
+      },
+      {
+        "sha256": "67d10dcdad5d28487b6ef056ee9d3c4c1152be5540773ccdb22f35f55124770b",
+        "row_count": 19,
+        "table_name": "province_mapping"
+      },
+      {
+        "sha256": "2e96101942b9e09cf0e827c813c63a9d5b77b16e8670f7b2b5484ab57f0f4e6f",
+        "row_count": 8,
+        "table_name": "provinces_new"
+      },
+      {
+        "sha256": "b20c1a4ffe2dab04d7623f156f9835a7489e36cd89c96d81c686532934bc2005",
+        "row_count": 19,
+        "table_name": "provinces_old"
+      },
+      {
+        "sha256": "eabc7f6c0ef4d9d606409ecc8f4da177c9ff87f6f786058606de1b0e04f94519",
+        "row_count": 2487,
+        "table_name": "unit_mapping"
+      }
+    ],
+    "indexes": [
+      {
+        "indexdef": "CREATE UNIQUE INDEX admin_units_new_code_key ON public.admin_units_new USING btree (code)",
+        "indexname": "admin_units_new_code_key",
+        "tablename": "admin_units_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX admin_units_new_pkey ON public.admin_units_new USING btree (id)",
+        "indexname": "admin_units_new_pkey",
+        "tablename": "admin_units_new"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_new_name_trgm ON public.admin_units_new USING gin (name gin_trgm_ops)",
+        "indexname": "idx_new_name_trgm",
+        "tablename": "admin_units_new"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_units_new_province_id ON public.admin_units_new USING btree (province_new_id)",
+        "indexname": "idx_units_new_province_id",
+        "tablename": "admin_units_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX admin_units_old_name_parent_name_province_old_key ON public.admin_units_old USING btree (name, parent_name, province_old)",
+        "indexname": "admin_units_old_name_parent_name_province_old_key",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX admin_units_old_pkey ON public.admin_units_old USING btree (id)",
+        "indexname": "admin_units_old_pkey",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_old_name_trgm ON public.admin_units_old USING gin (name gin_trgm_ops)",
+        "indexname": "idx_old_name_trgm",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_old_province ON public.admin_units_old USING btree (province_old)",
+        "indexname": "idx_old_province",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_units_old_province_id ON public.admin_units_old USING btree (province_old_id)",
+        "indexname": "idx_units_old_province_id",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_chunks_document_id_chunk_index_key ON public.document_chunks USING btree (document_id, chunk_index)",
+        "indexname": "document_chunks_document_id_chunk_index_key",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_chunks_pkey ON public.document_chunks USING btree (id)",
+        "indexname": "document_chunks_pkey",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_chunks_content_tsv ON public.document_chunks USING gin (content_tsv)",
+        "indexname": "idx_chunks_content_tsv",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_chunks_embedding ON public.document_chunks USING hnsw (embedding vector_cosine_ops)",
+        "indexname": "idx_chunks_embedding",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_chunks_province_new_id ON public.document_chunks USING btree (province_new_id)",
+        "indexname": "idx_chunks_province_new_id",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_document_chunks_province ON public.document_chunks USING btree (province_new_id)",
+        "indexname": "idx_document_chunks_province",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX legal_documents_doc_code_key ON public.legal_documents USING btree (doc_code)",
+        "indexname": "legal_documents_doc_code_key",
+        "tablename": "legal_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX legal_documents_pkey ON public.legal_documents USING btree (id)",
+        "indexname": "legal_documents_pkey",
+        "tablename": "legal_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX province_mapping_old_province_id_new_province_id_key ON public.province_mapping USING btree (old_province_id, new_province_id)",
+        "indexname": "province_mapping_old_province_id_new_province_id_key",
+        "tablename": "province_mapping"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX province_mapping_pkey ON public.province_mapping USING btree (id)",
+        "indexname": "province_mapping_pkey",
+        "tablename": "province_mapping"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_new_code_key ON public.provinces_new USING btree (code)",
+        "indexname": "provinces_new_code_key",
+        "tablename": "provinces_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_new_name_key ON public.provinces_new USING btree (name)",
+        "indexname": "provinces_new_name_key",
+        "tablename": "provinces_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_new_pkey ON public.provinces_new USING btree (id)",
+        "indexname": "provinces_new_pkey",
+        "tablename": "provinces_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_old_name_key ON public.provinces_old USING btree (name)",
+        "indexname": "provinces_old_name_key",
+        "tablename": "provinces_old"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_old_pkey ON public.provinces_old USING btree (id)",
+        "indexname": "provinces_old_pkey",
+        "tablename": "provinces_old"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_mapping_merge_type ON public.unit_mapping USING btree (merge_type)",
+        "indexname": "idx_mapping_merge_type",
+        "tablename": "unit_mapping"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_mapping_new ON public.unit_mapping USING btree (new_unit_id)",
+        "indexname": "idx_mapping_new",
+        "tablename": "unit_mapping"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_mapping_old ON public.unit_mapping USING btree (old_unit_id)",
+        "indexname": "idx_mapping_old",
+        "tablename": "unit_mapping"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX unit_mapping_old_unit_id_new_unit_id_key ON public.unit_mapping USING btree (old_unit_id, new_unit_id)",
+        "indexname": "unit_mapping_old_unit_id_new_unit_id_key",
+        "tablename": "unit_mapping"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX unit_mapping_pkey ON public.unit_mapping USING btree (id)",
+        "indexname": "unit_mapping_pkey",
+        "tablename": "unit_mapping"
+      }
+    ],
+    "database": "done_team_db",
+    "extensions": {
+      "vector": "0.8.6",
+      "pg_trgm": "1.6",
+      "plpgsql": "1.0",
+      "unaccent": "1.1"
+    },
+    "server_version": "16.14 (Debian 16.14-1.pgdg12+1)"
+  },
+  "docker_db": {
+    "tables": [
+      {
+        "sha256": "8bd97366cba66b12936f3d75eb69cd73b35d248456c634b1590987d7167ddd96",
+        "row_count": 854,
+        "table_name": "admin_units_new"
+      },
+      {
+        "sha256": "72cb85dd71381e6ca91b268221aeb376c889584a9b48da7d14c3a0ad01fe27cc",
+        "row_count": 2376,
+        "table_name": "admin_units_old"
+      },
+      {
+        "sha256": "a71d3fdf29b2a9bf5dad75618aa6283d125792906e714cf9e2654fdce36238dc",
+        "row_count": 3298,
+        "table_name": "document_chunks"
+      },
+      {
+        "sha256": "d0fb0b645e4114adb6bf6243beff910cf3175ddf48ee0ecdd768afbc325d2331",
+        "row_count": 13,
+        "table_name": "legal_documents"
+      },
+      {
+        "sha256": "67d10dcdad5d28487b6ef056ee9d3c4c1152be5540773ccdb22f35f55124770b",
+        "row_count": 19,
+        "table_name": "province_mapping"
+      },
+      {
+        "sha256": "2e96101942b9e09cf0e827c813c63a9d5b77b16e8670f7b2b5484ab57f0f4e6f",
+        "row_count": 8,
+        "table_name": "provinces_new"
+      },
+      {
+        "sha256": "b20c1a4ffe2dab04d7623f156f9835a7489e36cd89c96d81c686532934bc2005",
+        "row_count": 19,
+        "table_name": "provinces_old"
+      },
+      {
+        "sha256": "eabc7f6c0ef4d9d606409ecc8f4da177c9ff87f6f786058606de1b0e04f94519",
+        "row_count": 2487,
+        "table_name": "unit_mapping"
+      }
+    ],
+    "indexes": [
+      {
+        "indexdef": "CREATE UNIQUE INDEX admin_units_new_code_key ON public.admin_units_new USING btree (code)",
+        "indexname": "admin_units_new_code_key",
+        "tablename": "admin_units_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX admin_units_new_pkey ON public.admin_units_new USING btree (id)",
+        "indexname": "admin_units_new_pkey",
+        "tablename": "admin_units_new"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_new_name_trgm ON public.admin_units_new USING gin (name gin_trgm_ops)",
+        "indexname": "idx_new_name_trgm",
+        "tablename": "admin_units_new"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_units_new_province_id ON public.admin_units_new USING btree (province_new_id)",
+        "indexname": "idx_units_new_province_id",
+        "tablename": "admin_units_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX admin_units_old_name_parent_name_province_old_key ON public.admin_units_old USING btree (name, parent_name, province_old)",
+        "indexname": "admin_units_old_name_parent_name_province_old_key",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX admin_units_old_pkey ON public.admin_units_old USING btree (id)",
+        "indexname": "admin_units_old_pkey",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_old_name_trgm ON public.admin_units_old USING gin (name gin_trgm_ops)",
+        "indexname": "idx_old_name_trgm",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_old_province ON public.admin_units_old USING btree (province_old)",
+        "indexname": "idx_old_province",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_units_old_province_id ON public.admin_units_old USING btree (province_old_id)",
+        "indexname": "idx_units_old_province_id",
+        "tablename": "admin_units_old"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_chunks_document_id_chunk_index_key ON public.document_chunks USING btree (document_id, chunk_index)",
+        "indexname": "document_chunks_document_id_chunk_index_key",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_chunks_pkey ON public.document_chunks USING btree (id)",
+        "indexname": "document_chunks_pkey",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_chunks_content_tsv ON public.document_chunks USING gin (content_tsv)",
+        "indexname": "idx_chunks_content_tsv",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_chunks_embedding ON public.document_chunks USING hnsw (embedding vector_cosine_ops)",
+        "indexname": "idx_chunks_embedding",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_chunks_province_new_id ON public.document_chunks USING btree (province_new_id)",
+        "indexname": "idx_chunks_province_new_id",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_document_chunks_province ON public.document_chunks USING btree (province_new_id)",
+        "indexname": "idx_document_chunks_province",
+        "tablename": "document_chunks"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX legal_documents_doc_code_key ON public.legal_documents USING btree (doc_code)",
+        "indexname": "legal_documents_doc_code_key",
+        "tablename": "legal_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX legal_documents_pkey ON public.legal_documents USING btree (id)",
+        "indexname": "legal_documents_pkey",
+        "tablename": "legal_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX province_mapping_old_province_id_new_province_id_key ON public.province_mapping USING btree (old_province_id, new_province_id)",
+        "indexname": "province_mapping_old_province_id_new_province_id_key",
+        "tablename": "province_mapping"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX province_mapping_pkey ON public.province_mapping USING btree (id)",
+        "indexname": "province_mapping_pkey",
+        "tablename": "province_mapping"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_new_code_key ON public.provinces_new USING btree (code)",
+        "indexname": "provinces_new_code_key",
+        "tablename": "provinces_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_new_name_key ON public.provinces_new USING btree (name)",
+        "indexname": "provinces_new_name_key",
+        "tablename": "provinces_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_new_pkey ON public.provinces_new USING btree (id)",
+        "indexname": "provinces_new_pkey",
+        "tablename": "provinces_new"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_old_name_key ON public.provinces_old USING btree (name)",
+        "indexname": "provinces_old_name_key",
+        "tablename": "provinces_old"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX provinces_old_pkey ON public.provinces_old USING btree (id)",
+        "indexname": "provinces_old_pkey",
+        "tablename": "provinces_old"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_mapping_merge_type ON public.unit_mapping USING btree (merge_type)",
+        "indexname": "idx_mapping_merge_type",
+        "tablename": "unit_mapping"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_mapping_new ON public.unit_mapping USING btree (new_unit_id)",
+        "indexname": "idx_mapping_new",
+        "tablename": "unit_mapping"
+      },
+      {
+        "indexdef": "CREATE INDEX idx_mapping_old ON public.unit_mapping USING btree (old_unit_id)",
+        "indexname": "idx_mapping_old",
+        "tablename": "unit_mapping"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX unit_mapping_old_unit_id_new_unit_id_key ON public.unit_mapping USING btree (old_unit_id, new_unit_id)",
+        "indexname": "unit_mapping_old_unit_id_new_unit_id_key",
+        "tablename": "unit_mapping"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX unit_mapping_pkey ON public.unit_mapping USING btree (id)",
+        "indexname": "unit_mapping_pkey",
+        "tablename": "unit_mapping"
+      }
+    ],
+    "database": "done_team_db",
+    "extensions": {
+      "vector": "0.8.6",
+      "pg_trgm": "1.6",
+      "plpgsql": "1.0",
+      "unaccent": "1.1"
+    },
+    "server_version": "16.14 (Debian 16.14-1.pgdg12+1)"
+  },
+  "knowledge_fingerprint_sha256": "b1692d0b30e6ad6fca0dd22210515c9f5fbecbb38b4d49f6f18f635636ad524a",
+  "source_hashes": {
+    "backend/src/controllers/qa.controller.js": {
+      "expected": "f9d165eaff5426b1cc32f8d424c4e149f251491e2e844b4de911f74ea2d96a09",
+      "actual": "f9d165eaff5426b1cc32f8d424c4e149f251491e2e844b4de911f74ea2d96a09",
+      "match": true
+    },
+    "backend/src/services/llmProviders.js": {
+      "expected": "c113b0e4f6f8fed6d402467637d3be63f5521ecc9f5b8f4d090030fc51328176",
+      "actual": "c113b0e4f6f8fed6d402467637d3be63f5521ecc9f5b8f4d090030fc51328176",
+      "match": true
+    },
+    "backend/src/utils/lookupNormalize.js": {
+      "expected": "7222ec6f4fce0542881080ed1406b240b4785157b7a24a53d9288a869024906b",
+      "actual": "7222ec6f4fce0542881080ed1406b240b4785157b7a24a53d9288a869024906b",
+      "match": true
+    },
+    "backend/package.json": {
+      "expected": "ecf8deb474fb801624ad4ff13ea2f91c7abb867185ebb22ef16806d5d02c56b3",
+      "actual": "ecf8deb474fb801624ad4ff13ea2f91c7abb867185ebb22ef16806d5d02c56b3",
+      "match": true
+    },
+    "backend/package-lock.json": {
+      "expected": "e01c67114785613f8cbd91cdb153ddf45effeddb40e740c4737629e4a1552661",
+      "actual": "e01c67114785613f8cbd91cdb153ddf45effeddb40e740c4737629e4a1552661",
+      "match": true
+    },
+    "embedding_service/requirements.txt": {
+      "expected": "924b140af4959e71b50031120484c9d56aa12168e18a7a54982197c33335849f",
+      "actual": "924b140af4959e71b50031120484c9d56aa12168e18a7a54982197c33335849f",
+      "match": true
+    },
+    "embedding_service/app.py": {
+      "expected": "6050ac73c7c0ea07b3609acf5e475ada993010efce8359b9fe22633f9721f302",
+      "actual": "6050ac73c7c0ea07b3609acf5e475ada993010efce8359b9fe22633f9721f302",
+      "match": true
+    },
+    "backend/src/config/db.js": {
+      "expected": "bd1c1ce4cbcb4fefe7644ec873a9170091c83a376c358cffb301eaa5ede6ad5c",
+      "actual": "bd1c1ce4cbcb4fefe7644ec873a9170091c83a376c358cffb301eaa5ede6ad5c",
+      "match": true
+    },
+    "research/scripts/run_e3_dev.py": {
+      "expected": "0f97f6d071c15b160cf2621df5a6b042fb3edc84767c5fdeaab103cda91092b9",
+      "actual": "0f97f6d071c15b160cf2621df5a6b042fb3edc84767c5fdeaab103cda91092b9",
+      "match": true
+    }
+  },
+  "test_runner_sha256": "7fb390cbecb6a05e0eb75637c76a00dcd0affbed369423001d8996c9fa6df2be",
+  "archive_sha256": "345a041bceabf7af68367db1f2981434060965027ed06a98e57a39001e60cc0d",
+  "archive_hash_matches_snapshot": true,
+  "flags_in_probe_process": {
+    "NORMALIZE_VN": null,
+    "LOOKUP_NORMALIZE": null,
+    "M3_REWRITE": null,
+    "M3_RERANK": null,
+    "M3_CONTEXT_K": null,
+    "M3_SYNTH_ALL": null,
+    "M3_LLM_QUESTION": null,
+    "M3_SAFE_REWRITE": null,
+    "DEBUG_PROMPT_LOG": null
+  },
+  "notes": [
+    "Read-only probe using backend configuration, not inspection of a running backend process.",
+    "Fingerprint includes all columns of 8 active tables; excludes logs and backup tables.",
+    "Archive hash verifies file identity only; no restore performed.",
+    "Provider revision and actual server runtime flags remain to be verified separately."
+  ]
+}

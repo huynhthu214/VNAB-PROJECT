@@ -1,0 +1,132 @@
+{
+  "status": "METHOD_DRAFT_NOT_AUTHORIZED",
+  "locked": false,
+  "checkpoint_selection_locked": true,
+  "checkpoint_manifest_sha256": "78bf08e1eb993406209b5c79aa0a81cb6aa63d023e23959fcde04ac2e6a9f5c0",
+  "locked_results_zip_sha256": "db5a76375527f54120c75b1fc2cb8216796943009d9211cf3920976ffa23b593",
+  "notebook_05_sha256": "9acbadc6a001205fcc58c5b4b98bb9d04e0c4145ee1d721012ef8464259d5766",
+  "dev_zip_sha256": "e1317a5d27d85426f1e22a0efdb695aacd335a77d79ae9ddd918dd86fa6651ee",
+  "checkpoint_artifacts": {
+    "M1": {
+      "model": "deepset/xlm-roberta-base-squad2",
+      "revision": "a5fab9908c8d856e8c583fd41ba6d92444e46477"
+    },
+    "M2": {
+      "path": "/content/drive/MyDrive/VNAB_research/E2_runs/vnab_20261127_151306/M2/best_checkpoint",
+      "best_epoch": 1,
+      "sha256": {
+        "config.json": "640cd8d980a283aeeb06c92f8680b7d5fc148e25ffa243b6700383ae9debf9c3",
+        "model.safetensors": "37f996db11364382a18104470d54a3f05a3c413b093f8945727784e7c4ccfce7",
+        "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+        "special_tokens_map.json": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f",
+        "tokenizer.json": "9bed8d2b0662f3442135c4bff8fc9e20aa33347f4f8d1930d7a3f8c0cf8a85ac",
+        "tokenizer_config.json": "80496672bea865cc46e5a05581aca18059e546499dd401cbcfb7916a5a6540b7"
+      }
+    }
+  },
+  "config": {
+    "dataset": "VNAB v1.0",
+    "dataset_sha256": "e1317a5d27d85426f1e22a0efdb695aacd335a77d79ae9ddd918dd86fa6651ee",
+    "model": "deepset/xlm-roberta-base-squad2",
+    "model_revision": "a5fab9908c8d856e8c583fd41ba6d92444e46477",
+    "run_m3": false,
+    "seed": 42,
+    "epochs": 3,
+    "batch_size": 2,
+    "gradient_accumulation": 4,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "optimizer": "AdamW constant LR; clip grad norm 1.0",
+    "fp16": true,
+    "grad_scaler_init_scale": 1024.0,
+    "qa_settings": {
+      "max_seq_len": 384,
+      "doc_stride": 128,
+      "max_answer_len": 128,
+      "handle_impossible_answer": false
+    },
+    "selection": "dev F1, then EM, then earliest epoch; method ties M1 before M2 before M3",
+    "metric_normalization": "NFC, lowercase, whitespace; retain punctuation and accents",
+    "unicode_policy": "source unchanged; NFC copy with remapped verified spans",
+    "device": "cuda:0",
+    "gpu": "Tesla T4",
+    "python": "3.13.16",
+    "libraries": {
+      "transformers": "4.57.1",
+      "datasets": "4.8.5",
+      "huggingface-hub": "0.36.2",
+      "accelerate": "1.15.0",
+      "sentencepiece": "0.2.2",
+      "torch": "2.14.1+cu130"
+    },
+    "train_size": 126,
+    "dev_size": 37,
+    "test_loaded": false,
+    "parameters": 277454594
+  },
+  "dev_reproduction": {
+    "reported_by_notebook": true,
+    "raw_prediction_mismatches": 0,
+    "predictions": 74,
+    "checkpoint_files_match": 6
+  },
+  "test_expected": {
+    "samples": 29,
+    "types": {
+      "T1": 23,
+      "T7": 6
+    }
+  },
+  "primary_metric": "NFC, lowercase, whitespace; retain punctuation and accents",
+  "input_sha256": null,
+  "split_manifest_verified": false,
+  "context_only_baseline_approved": false,
+  "approved_by_members": [],
+  "test_loaded": false,
+  "notes": [
+    "Original notebook preserved. Before test set MODE=test_predict, CONFIRM_TEST_READY=True, TEST_INPUT_SHA256 only after both approve and Vi supplies input hash.",
+    "M2 binary not present in assistant environment; verified in notebook saved output, rechecked on each notebook execution.",
+    "Context-only baseline pending approval; no test inference performed."
+  ],
+  "grader_sha256": "a165cb50c138a901e2511229bd6f38ff1a5c31cac9ba22aaf9d37a9a0129a0df",
+  "context_only_candidate_dev_check": {
+    "train_exact": 126,
+    "train_n": 126,
+    "dev_exact": 37,
+    "dev_n": 37,
+    "status": "candidate only; Vi approval and exact frozen implementation required"
+  },
+  "method_locked": false,
+  "method_approved_by_members": [],
+  "method_approval_reference": "",
+  "methods": [
+    "M1",
+    "M2",
+    "C0"
+  ],
+  "metrics": [
+    "strict_em",
+    "strict_f1",
+    "normalized_em",
+    "normalized_f1"
+  ],
+  "module_sha256": {
+    "context_only.py": "ed22b6675a78a7357635444f5296d735c0b88d06832282556b87cfaf51d64b9a",
+    "e2_metrics.py": "a4fe662e765571e1dd290b1bfa4ad0bb515a60745a8ff7b1f49f65fbf8c0e982"
+  },
+  "integration_sha256": {
+    "research/scripts/e2_test_support_v2.py": "0104d5d86f5e0c224d99ab434669ef383a697e2c4fa0f1610af9c23d1b037e28",
+    "research/scripts/grade_e2_test.py": "a165cb50c138a901e2511229bd6f38ff1a5c31cac9ba22aaf9d37a9a0129a0df",
+    "research/05_E2_AdminQA_Independent_Test.ipynb": "9acbadc6a001205fcc58c5b4b98bb9d04e0c4145ee1d721012ef8464259d5766",
+    "research/05b_E2_Test_Only.ipynb": "4b04cb87a5bab19145211cd68309248dab269ad34c2473ee078dac043d49dc0f",
+    "research/reports/E2/E2_test_prelock.json": "51df2329acb2961bd05c7cc362d1fda30b52445e48835ddb66e9afea22657d4d"
+  },
+  "method_notes": [
+    "Strict primary, Normalized supplementary; Unicode category P replaced by space.",
+    "C0 context only; no question or gold; separate ZIP.",
+    "M1/M2 unchanged pipeline; use 05b candidate, no dev rerun.",
+    "Report overall, by type, by province; no tuning or rerun based on answers.",
+    "Both approve method before input-only; verify split separately (including entity/mapping provenance); both approve execution and freeze both prediction ZIP hashes before gold.",
+    "Runtime differences require review before inference; no automatic claim of identical hardware/software."
+  ]
+}

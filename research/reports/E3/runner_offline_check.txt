@@ -1,0 +1,14 @@
+Date: 2026-11-30
+Runner: run_e3_test.py
+Mode: offline_check
+Python: 3.12.0
+
+DATASET OK: 50 dev questions (frozen SHA-256)
+MOCK PAYLOAD OK: 15/15 (5 dev questions x 3 methods)
+GOLD FIELD REJECTION OK; NO_SCOPE OK; ERROR HANDLING OK
+OFFLINE CHECK: PASS (0 real API calls; no quality score)
+
+Status: Offline validation passed.
+Protocol: Province-assisted.
+Live API validation: Not performed.
+Independent test: Not performed.

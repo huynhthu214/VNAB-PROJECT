@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-30",
+  "rubric_agreed_by_vi_in_user_supplied_reply": true,
+  "protocol": "province-assisted",
+  "protocol_thu_confirmation_pending": false,
+  "demo_candidate": "rule_based",
+  "demo_approved": true,
+  "locked": false,
+  "main_test_loaded": false,
+  "challenge_loaded": false,
+  "sources": {
+    "E3_dev_review_Thu_checked.csv": "30c274c62b29a59af5029971ee9f1d88d81c5a07c7d9043ade02638e22f80d97",
+    "E3_dev_review_Vi.csv": "d763e4f3b1ce7439f1b94d87bf92cef04e160d16e228b5f633525016b3ad8708",
+    "E3_dev_review_blank.csv": "f3c9cd189946c0f436c25e701df6c6920b623b44bc9c0594ded3d094c057059b",
+    "E3_dev_review_agreement.csv": "5bb801eeabb4d7a46030de07a6802eb5f1e5a042122c664f38eb73b333c4e4bc",
+    "E3_dev_review_disagreements.csv": "8507cd6eb79c115d051c021ea3155b68a7a1873c6f74c8e5b7b28e4fe6438a58"
+  },
+  "agreement_basis": "AI-assisted corrected/confirmed sheets; original agreement preserved; newline-only normalization for input comparison",
+  "metrics": {
+    "rule_based": {
+      "n": 50,
+      "asa_correct": 48,
+      "asa_pct": 96.0,
+      "lmsa_correct": 48,
+      "lmsa_pct": 96.0
+    },
+    "naive_rag": {
+      "n": 50,
+      "asa_correct": 47,
+      "asa_pct": 94.0,
+      "lmsa_correct": 1,
+      "lmsa_pct": 2.0
+    },
+    "modular_rag": {
+      "n": 50,
+      "asa_correct": 48,
+      "asa_pct": 96.0,
+      "lmsa_correct": 48,
+      "lmsa_pct": 96.0
+    }
+  },
+  "pending": [
+    "explicit provider/logging and budget approval",
+    "review current runtime limitations and private deployment",
+    "validate input schema and split manifest; record hashes",
+    "cross-review new guarded runner and execution lock"
+  ],
+  "approval_basis": "Vi reply explicitly confirms protocol and demo; Thu proposal relayed in conversation; confirm final record by both before test"
+}
