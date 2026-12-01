@@ -1,0 +1,163 @@
+﻿group,model,criterion,total,applicable,pass,fail,not_applicable,pass_pct
+Tỉnh An Giang,rule_based,Action,11,11,11,0,0,100.0
+Tỉnh An Giang,rule_based,Entity/count,11,11,11,0,0,100.0
+Tỉnh An Giang,rule_based,Relation,11,11,11,0,0,100.0
+Tỉnh An Giang,rule_based,Source text,11,11,11,0,0,100.0
+Tỉnh An Giang,rule_based,Source metadata,11,11,11,0,0,100.0
+Tỉnh An Giang,rule_based,Overall,11,11,11,0,0,100.0
+Tỉnh An Giang,naive_rag,Action,11,11,11,0,0,100.0
+Tỉnh An Giang,naive_rag,Entity/count,11,11,11,0,0,100.0
+Tỉnh An Giang,naive_rag,Relation,11,11,11,0,0,100.0
+Tỉnh An Giang,naive_rag,Source text,11,11,11,0,0,100.0
+Tỉnh An Giang,naive_rag,Source metadata,11,11,0,11,0,0.0
+Tỉnh An Giang,naive_rag,Overall,11,11,0,11,0,0.0
+Tỉnh An Giang,modular_rag,Action,11,11,11,0,0,100.0
+Tỉnh An Giang,modular_rag,Entity/count,11,11,11,0,0,100.0
+Tỉnh An Giang,modular_rag,Relation,11,11,11,0,0,100.0
+Tỉnh An Giang,modular_rag,Source text,11,11,11,0,0,100.0
+Tỉnh An Giang,modular_rag,Source metadata,11,11,11,0,0,100.0
+Tỉnh An Giang,modular_rag,Overall,11,11,11,0,0,100.0
+Tỉnh Cà Mau,rule_based,Action,5,5,5,0,0,100.0
+Tỉnh Cà Mau,rule_based,Entity/count,5,5,5,0,0,100.0
+Tỉnh Cà Mau,rule_based,Relation,5,5,5,0,0,100.0
+Tỉnh Cà Mau,rule_based,Source text,5,5,5,0,0,100.0
+Tỉnh Cà Mau,rule_based,Source metadata,5,5,5,0,0,100.0
+Tỉnh Cà Mau,rule_based,Overall,5,5,5,0,0,100.0
+Tỉnh Cà Mau,naive_rag,Action,5,5,5,0,0,100.0
+Tỉnh Cà Mau,naive_rag,Entity/count,5,5,5,0,0,100.0
+Tỉnh Cà Mau,naive_rag,Relation,5,5,5,0,0,100.0
+Tỉnh Cà Mau,naive_rag,Source text,5,5,5,0,0,100.0
+Tỉnh Cà Mau,naive_rag,Source metadata,5,5,0,5,0,0.0
+Tỉnh Cà Mau,naive_rag,Overall,5,5,0,5,0,0.0
+Tỉnh Cà Mau,modular_rag,Action,5,5,5,0,0,100.0
+Tỉnh Cà Mau,modular_rag,Entity/count,5,5,5,0,0,100.0
+Tỉnh Cà Mau,modular_rag,Relation,5,5,5,0,0,100.0
+Tỉnh Cà Mau,modular_rag,Source text,5,5,5,0,0,100.0
+Tỉnh Cà Mau,modular_rag,Source metadata,5,5,5,0,0,100.0
+Tỉnh Cà Mau,modular_rag,Overall,5,5,5,0,0,100.0
+Thành phố Cần Thơ,rule_based,Action,5,5,5,0,0,100.0
+Thành phố Cần Thơ,rule_based,Entity/count,5,5,5,0,0,100.0
+Thành phố Cần Thơ,rule_based,Relation,5,5,5,0,0,100.0
+Thành phố Cần Thơ,rule_based,Source text,5,5,5,0,0,100.0
+Thành phố Cần Thơ,rule_based,Source metadata,5,5,5,0,0,100.0
+Thành phố Cần Thơ,rule_based,Overall,5,5,5,0,0,100.0
+Thành phố Cần Thơ,naive_rag,Action,5,5,5,0,0,100.0
+Thành phố Cần Thơ,naive_rag,Entity/count,5,5,5,0,0,100.0
+Thành phố Cần Thơ,naive_rag,Relation,5,5,5,0,0,100.0
+Thành phố Cần Thơ,naive_rag,Source text,5,5,5,0,0,100.0
+Thành phố Cần Thơ,naive_rag,Source metadata,5,5,0,5,0,0.0
+Thành phố Cần Thơ,naive_rag,Overall,5,5,0,5,0,0.0
+Thành phố Cần Thơ,modular_rag,Action,5,5,5,0,0,100.0
+Thành phố Cần Thơ,modular_rag,Entity/count,5,5,5,0,0,100.0
+Thành phố Cần Thơ,modular_rag,Relation,5,5,5,0,0,100.0
+Thành phố Cần Thơ,modular_rag,Source text,5,5,5,0,0,100.0
+Thành phố Cần Thơ,modular_rag,Source metadata,5,5,5,0,0,100.0
+Thành phố Cần Thơ,modular_rag,Overall,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,rule_based,Action,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,rule_based,Entity/count,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,rule_based,Relation,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,rule_based,Source text,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,rule_based,Source metadata,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,rule_based,Overall,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,naive_rag,Action,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,naive_rag,Entity/count,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,naive_rag,Relation,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,naive_rag,Source text,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,naive_rag,Source metadata,5,5,0,5,0,0.0
+Tỉnh Đồng Nai,naive_rag,Overall,5,5,0,5,0,0.0
+Tỉnh Đồng Nai,modular_rag,Action,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,modular_rag,Entity/count,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,modular_rag,Relation,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,modular_rag,Source text,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,modular_rag,Source metadata,5,5,5,0,0,100.0
+Tỉnh Đồng Nai,modular_rag,Overall,5,5,5,0,0,100.0
+Tỉnh Đồng Tháp,rule_based,Action,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,rule_based,Entity/count,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,rule_based,Relation,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,rule_based,Source text,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,rule_based,Source metadata,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,rule_based,Overall,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,naive_rag,Action,4,4,2,2,0,50.0
+Tỉnh Đồng Tháp,naive_rag,Entity/count,4,4,2,2,0,50.0
+Tỉnh Đồng Tháp,naive_rag,Relation,4,4,2,2,0,50.0
+Tỉnh Đồng Tháp,naive_rag,Source text,4,4,2,2,0,50.0
+Tỉnh Đồng Tháp,naive_rag,Source metadata,4,4,0,4,0,0.0
+Tỉnh Đồng Tháp,naive_rag,Overall,4,4,0,4,0,0.0
+Tỉnh Đồng Tháp,modular_rag,Action,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,modular_rag,Entity/count,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,modular_rag,Relation,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,modular_rag,Source text,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,modular_rag,Source metadata,4,4,4,0,0,100.0
+Tỉnh Đồng Tháp,modular_rag,Overall,4,4,4,0,0,100.0
+Tỉnh Tây Ninh,rule_based,Action,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,rule_based,Entity/count,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,rule_based,Relation,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,rule_based,Source text,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,rule_based,Source metadata,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,rule_based,Overall,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,naive_rag,Action,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,naive_rag,Entity/count,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,naive_rag,Relation,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,naive_rag,Source text,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,naive_rag,Source metadata,8,8,0,8,0,0.0
+Tỉnh Tây Ninh,naive_rag,Overall,8,8,0,8,0,0.0
+Tỉnh Tây Ninh,modular_rag,Action,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,modular_rag,Entity/count,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,modular_rag,Relation,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,modular_rag,Source text,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,modular_rag,Source metadata,8,8,8,0,0,100.0
+Tỉnh Tây Ninh,modular_rag,Overall,8,8,8,0,0,100.0
+TP. Hồ Chí Minh,rule_based,Action,3,3,3,0,0,100.0
+TP. Hồ Chí Minh,rule_based,Entity/count,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,rule_based,Relation,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,rule_based,Source text,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,rule_based,Source metadata,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,rule_based,Overall,3,3,3,0,0,100.0
+TP. Hồ Chí Minh,naive_rag,Action,3,3,2,1,0,66.6667
+TP. Hồ Chí Minh,naive_rag,Entity/count,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,naive_rag,Relation,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,naive_rag,Source text,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,naive_rag,Source metadata,3,2,0,2,1,0.0
+TP. Hồ Chí Minh,naive_rag,Overall,3,3,0,3,0,0.0
+TP. Hồ Chí Minh,modular_rag,Action,3,3,3,0,0,100.0
+TP. Hồ Chí Minh,modular_rag,Entity/count,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,modular_rag,Relation,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,modular_rag,Source text,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,modular_rag,Source metadata,3,2,2,0,1,100.0
+TP. Hồ Chí Minh,modular_rag,Overall,3,3,3,0,0,100.0
+Tỉnh Vĩnh Long,rule_based,Action,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,rule_based,Entity/count,8,8,7,1,0,87.5
+Tỉnh Vĩnh Long,rule_based,Relation,8,8,6,2,0,75.0
+Tỉnh Vĩnh Long,rule_based,Source text,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,rule_based,Source metadata,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,rule_based,Overall,8,8,6,2,0,75.0
+Tỉnh Vĩnh Long,naive_rag,Action,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,naive_rag,Entity/count,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,naive_rag,Relation,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,naive_rag,Source text,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,naive_rag,Source metadata,8,8,0,8,0,0.0
+Tỉnh Vĩnh Long,naive_rag,Overall,8,8,0,8,0,0.0
+Tỉnh Vĩnh Long,modular_rag,Action,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,modular_rag,Entity/count,8,8,7,1,0,87.5
+Tỉnh Vĩnh Long,modular_rag,Relation,8,8,6,2,0,75.0
+Tỉnh Vĩnh Long,modular_rag,Source text,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,modular_rag,Source metadata,8,8,8,0,0,100.0
+Tỉnh Vĩnh Long,modular_rag,Overall,8,8,6,2,0,75.0
+Ngoài phạm vi,rule_based,Action,1,1,1,0,0,100.0
+Ngoài phạm vi,rule_based,Entity/count,1,0,0,0,1,
+Ngoài phạm vi,rule_based,Relation,1,0,0,0,1,
+Ngoài phạm vi,rule_based,Source text,1,0,0,0,1,
+Ngoài phạm vi,rule_based,Source metadata,1,0,0,0,1,
+Ngoài phạm vi,rule_based,Overall,1,1,1,0,0,100.0
+Ngoài phạm vi,naive_rag,Action,1,1,1,0,0,100.0
+Ngoài phạm vi,naive_rag,Entity/count,1,0,0,0,1,
+Ngoài phạm vi,naive_rag,Relation,1,0,0,0,1,
+Ngoài phạm vi,naive_rag,Source text,1,0,0,0,1,
+Ngoài phạm vi,naive_rag,Source metadata,1,0,0,0,1,
+Ngoài phạm vi,naive_rag,Overall,1,1,1,0,0,100.0
+Ngoài phạm vi,modular_rag,Action,1,1,1,0,0,100.0
+Ngoài phạm vi,modular_rag,Entity/count,1,0,0,0,1,
+Ngoài phạm vi,modular_rag,Relation,1,0,0,0,1,
+Ngoài phạm vi,modular_rag,Source text,1,0,0,0,1,
+Ngoài phạm vi,modular_rag,Source metadata,1,0,0,0,1,
+Ngoài phạm vi,modular_rag,Overall,1,1,1,0,0,100.0

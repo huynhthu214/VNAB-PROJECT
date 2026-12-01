@@ -1,0 +1,109 @@
+{
+  "status": "draft_dev_pending",
+  "dataset_version": "v1.0",
+  "api_base": "http://127.0.0.1:3101/api/v1",
+  "backend_git_commit": "edd01fd30d0e1baff5b50bee38e85fabbe41769b",
+  "implementation_sha256": {
+    "backend/src/controllers/qa.controller.js": "f9d165eaff5426b1cc32f8d424c4e149f251491e2e844b4de911f74ea2d96a09",
+    "backend/src/services/llmProviders.js": "c113b0e4f6f8fed6d402467637d3be63f5521ecc9f5b8f4d090030fc51328176",
+    "backend/src/utils/lookupNormalize.js": "7222ec6f4fce0542881080ed1406b240b4785157b7a24a53d9288a869024906b",
+    "backend/src/utils/legalRef.js": "06e83701336384fb6ec95e266e6371790a044f74e62aa3098ec9c3d34a17f2d4",
+    "backend/safeRewrite.js": "f8aac2125aa0944a736fc9f08ea48d1fd1bd05158747ccd41da750366bdd97d8",
+    "backend/src/routes/index.js": "8529e0ea75d5a51cc21e51158973e11b3cad6b10741b133e9d852dd959d9b48e",
+    "backend/src/index.js": "87668c5ff19d3fe62842f29a27196576e76e92a79fefe8edde9de79899ff30d2",
+    "embedding_service/app.py": "6050ac73c7c0ea07b3609acf5e475ada993010efce8359b9fe22633f9721f302",
+    "backend/package-lock.json": "e01c67114785613f8cbd91cdb153ddf45effeddb40e740c4737629e4a1552661"
+  },
+  "qa_dev_sha256": "b9028c93775b794f6a08c9b31857c2a2376277fb7b0f0637eae759d5f15ef237",
+  "dataset_zip_sha256": "e1317a5d27d85426f1e22a0efdb695aacd335a77d79ae9ddd918dd86fa6651ee",
+  "test_input_sha256": {},
+  "seed": 20261129,
+  "seed_scope": "research run; backend/provider has no seed parameter",
+  "context_mode": "question_only_no_oracle_scope",
+  "provider": "gemini",
+  "provider_models": {
+    "gemini": "gemini-3.5-flash-lite",
+    "cohere": "command-a-plus-05-2026"
+  },
+  "provider_settings": {
+    "gemini_thinking": "medium",
+    "backend_max_retries": 2,
+    "backend_base_backoff_ms": 5000
+  },
+  "models": [
+    "rule_based",
+    "naive_rag",
+    "modular_rag"
+  ],
+  "optional_models": [
+    "advanced_rag"
+  ],
+  "env_required": {
+    "NORMALIZE_VN": "true",
+    "LOOKUP_NORMALIZE": "rule_based,modular_rag",
+    "DEBUG_PROMPT_LOG": "0",
+    "M3_REWRITE": "1",
+    "M3_RERANK": "1",
+    "M3_CONTEXT_K": "12",
+    "M3_SYNTH_ALL": "0",
+    "M3_SAFE_REWRITE": "0",
+    "M3_LLM_QUESTION": "rewritten"
+  },
+  "retrieval_snapshot": {
+    "chunks": "c2c900289dbe4686494abf5c4953507800077792ffd3d3c072cb50cf15ed502a",
+    "legal_documents": "59d5c5050dd477f7161b2eaf29d6c29e4466ea46615d2a34d5fb11a77568adde",
+    "structured_lookup": "ed4bbf1d1071539784920f8580c8baba7a2bc4ded38aea185e7b826317675325",
+    "pgvector": "0.8.6",
+    "chunk_count": 3263,
+    "embedding_dimensions": 1024,
+    "mapping_count": 2487
+  },
+  "method_settings": {
+    "rule_based": {
+      "router": "structured lookup only"
+    },
+    "naive_rag": {
+      "vector_k": 5,
+      "similarity_strictly_greater_than": 0.4
+    },
+    "modular_rag": {
+      "router": "structured first, fallback to hybrid",
+      "vector_k": 5,
+      "keyword_k": 5,
+      "rrf_k": 60,
+      "context_k": 5
+    },
+    "advanced_rag": {
+      "pre_rerank_k": 20,
+      "context_k": 12,
+      "reranker": "BAAI/bge-reranker-v2-m3",
+      "threshold": 0.9,
+      "threshold_synthetic": 0.45,
+      "without_rerank_cosine_strictly_greater_than": 0.4
+    }
+  },
+  "embedding_model": "BAAI/bge-m3",
+  "embedding_revision": null,
+  "reranker_revision": null,
+  "prompt_sources": {
+    "answer_template_js": "function buildSystemPrompt(context, provinceName) {\n  const scope = provinceName\n    ? `Phạm vi tra cứu: ${provinceName}. Mọi đoạn văn bản dưới đây đều thuộc phạm vi này, kể cả khi đoạn văn bản không ghi tên tỉnh.`\n    : `Phạm vi tra cứu: các tỉnh khu vực miền Nam Việt Nam.`;\n  return `Bạn là trợ lý tra cứu địa giới hành chính sau sắp xếp (1/7/2025).\n${scope}\nTrả lời ngắn gọn, tự nhiên như người đang giải thích, tối đa 2 câu. Nêu tên đơn vị cũ, tên đơn vị mới\nvà căn cứ pháp lý theo dạng \"khoản X Điều Y Nghị quyết Z\" (VD: \"Xã A được hình thành từ ..., theo khoản 61\nĐiều 1 Nghị quyết 1654/NQ-UBTVQH15\").\nChỉ nêu điều, khoản, điểm khi dòng [Căn cứ: ...] hoặc đoạn văn bản có ghi rõ.\nNếu chỉ có số hiệu văn bản thì chỉ nêu số hiệu, không tự suy ra hay đoán điều khoản.\nNếu đoạn văn bản không đủ thông tin để trả lời câu hỏi, PHẢI trả lời đúng và chỉ đúng chuỗi: KHONG_CO_DU_LIEU\n\nĐoạn văn bản:\n${context}`;\n}",
+    "rewrite_template_js": "async function rewriteQuestion(question, provider = \"gemini\") {\n  const systemPrompt = `Bạn là trợ lý chuẩn hóa câu hỏi tiếng Việt về địa giới hành chính.\nViết lại câu hỏi sau cho rõ nghĩa hơn: sửa lỗi chính tả, thêm dấu tiếng Việt nếu thiếu,\nlàm rõ ý mơ hồ. GIỮ NGUYÊN Ý GỐC, không thêm thông tin không có trong câu hỏi.\n\nTUYỆT ĐỐI KHÔNG được đổi CẤP hành chính đang được hỏi. Nếu câu gốc hỏi\nđơn vị này \"thuộc/chia thành những ĐƠN VỊ HÀNH CHÍNH (phường/xã) nào\",\ncâu viết lại PHẢI vẫn hỏi ở cấp phường/xã — không được đổi thành hỏi\n\"thuộc TỈNH/THÀNH PHỐ nào\". Chỉ đổi cấp hỏi khi câu gốc tự nó đã hỏi ở\ncấp tỉnh/thành.\n\nChỉ trả về câu hỏi đã viết lại, không giải thích gì thêm.`;\n\n  const { text, input_tokens, output_tokens } = await callLLM(\n    provider,\n    systemPrompt,\n    question,\n  );\n  return {\n    rewritten: text?.trim() || question,\n    input_tokens: input_tokens ?? 0,\n    output_tokens: output_tokens ?? 0,\n  };\n}"
+  },
+  "scope_note": "No province_id/province_code supplied to any method. Scope and routing follow backend code.",
+  "metrics": [
+    "entity_f1",
+    "relation_f1",
+    "action_exact",
+    "citation_f1",
+    "count_exact",
+    "coverage",
+    "mean_latency_ms",
+    "p95_latency_ms"
+  ],
+  "timeout_s": 90,
+  "client_retries": 0,
+  "runtime_confirmation": null,
+  "write_approval_reference": null,
+  "provider_approval_reference": null,
+  "dev_decision_reference": null
+}

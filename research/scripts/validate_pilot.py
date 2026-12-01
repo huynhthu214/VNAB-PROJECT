@@ -43,7 +43,7 @@ def check_qa(sample, validator):
         raise ValueError("Non-pending sample without review")
 
 
-def validate(qa, mrc, reservation, *, metadata=False):
+def validate(qa, mrc, reservation, *, metadata=False, allowed_test_groups=None):
     qa_schema, mrc_schema = schemas(metadata=metadata)
     rows, manifest = snapshot()
     fingerprint = manifest["source_fingerprint_sha256"]
@@ -55,6 +55,8 @@ def validate(qa, mrc, reservation, *, metadata=False):
     if reservation.resolve().is_relative_to(ROOT) or private["source_fingerprint_sha256"] != fingerprint:
         raise ValueError("Invalid reservation snapshot or storage path")
     reserved = set(private["group_ids"])
+    if allowed_test_groups is not None and not allowed_test_groups <= reserved:
+        raise ValueError("Unknown test pool")
     reserved_index = {}
     for mapping_id, gid in group_by_mapping.items():
         if gid in reserved:
@@ -69,9 +71,10 @@ def validate(qa, mrc, reservation, *, metadata=False):
         if provenance["snapshot_sha256"] != fingerprint:
             raise ValueError("Broken source snapshot provenance")
         linked = {group_by_mapping[i] for i in item["mapping_ids"]}
-        if (linked != set(provenance["related_group_ids"]) or linked & reserved or
-                (linked and item["group_id"] not in linked) or
-                matched_groups(reserved_index, (item["question"], item["context"], item["answer_text"]))):
+        wrong_pool = (not linked or not linked <= allowed_test_groups) if allowed_test_groups is not None else (
+            linked & reserved or matched_groups(reserved_index, (item["question"], item["context"], item["answer_text"])))
+        if (linked != set(provenance["related_group_ids"]) or wrong_pool or
+                (linked and item["group_id"] not in linked)):
             raise ValueError("Broken group references or reservation overlap")
         references = {ref["mapping_id"]: ref for ref in provenance["mapping_rows"]}
         if set(references) != set(item["mapping_ids"]):
