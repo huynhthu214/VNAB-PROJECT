@@ -296,7 +296,7 @@ export function formatDate(iso) {
 }
 
 export function mergeLabel(m) {
-  return m === "mot_phan" ? "Một phần" : "Toàn bộ";
+  return ({ mot_phan: "Một phần", toan_bo: "Toàn bộ", khong_sap_xep: "Không sắp xếp", chuyen_doi: "Chuyển đổi" })[m] || "Chưa xác định";
 }
 
 /* Chuyển MOCK_UNITS (mỗi dòng = 1 đơn vị mới + nhiều đơn vị cũ) về dạng chuẩn

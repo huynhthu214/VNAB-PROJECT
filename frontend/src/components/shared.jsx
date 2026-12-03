@@ -87,8 +87,11 @@ export function CountUp({ value, duration = 900 }) {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     if (reduce || !Number.isFinite(value)) {
-      setN(value);
-      return;
+      const frame = requestAnimationFrame(() => {
+        prev.current = value;
+        setN(value);
+      });
+      return () => cancelAnimationFrame(frame);
     }
     const from = prev.current;
     const t0 = performance.now();
@@ -157,7 +160,7 @@ export function Highlight({ text, query }) {
 
 export function MergeBadge({ merge }) {
   return (
-    <span className={`mbadge ${merge === "mot_phan" ? "part" : "full"}`}>
+    <span className={`mbadge ${merge === "mot_phan" ? "part" : merge === "toan_bo" ? "full" : ""}`}>
       {mergeLabel(merge)}
     </span>
   );

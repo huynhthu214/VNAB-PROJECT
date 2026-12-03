@@ -61,12 +61,12 @@ function normalizeApiUnit(u, provinceCode, i) {
       const parent = o.parent_name || o.old_parent || "";
       return {
         // khóa nhận diện đơn vị cũ: một đơn vị cũ bị chia vẫn chỉ tính 1 lần
-        key: o.id != null ? `id:${o.id}` : `${fold(name)}|${fold(parent)}`,
+        key: o.id != null ? `id:${o.id}` : `${fold(name)}|${fold(parent)}|${fold(o.province_old || provinceCode)}`,
         name,
         type: kindLabel(o.type, name),
         parent,
         provinceOld: o.province_old || "",
-        merge: o.merge_type === "mot_phan" ? "mot_phan" : "toan_bo",
+        merge: o.merge_type || "unknown",
       };
     }),
     hq: u.headquarters_address || "",
@@ -98,7 +98,7 @@ function docScope(title) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(path) {
-  const r = await fetch(`${API_BASE_URL}${path}`);
+  const r = await fetch(`${API_BASE_URL}${path}`, { signal: AbortSignal.timeout(5_000) });
   const body = await r.json();
   if (!body || body.success !== true) throw new Error("bad response");
   return body.data;
@@ -237,6 +237,7 @@ export function useDirectory() {
 export function buildStats(units, docs) {
   const perProvince = {};
   const oldSeen = {};
+  const allOld = new Set();
   for (const p of PROVINCES) {
     perProvince[p.code] = { newUnits: 0, oldUnits: 0, partial: 0 };
     oldSeen[p.code] = new Set();
@@ -245,7 +246,11 @@ export function buildStats(units, docs) {
     const s = perProvince[u.province];
     if (!s) continue;
     s.newUnits += 1;
-    for (const o of u.oldUnits) oldSeen[u.province].add(o.key || o.name);
+    for (const o of u.oldUnits) {
+      const key = o.key || `${fold(o.name)}|${fold(o.parent)}|${fold(o.provinceOld || u.province)}`;
+      oldSeen[u.province].add(key);
+      allOld.add(key);
+    }
     s.partial += u.oldUnits.some((o) => o.merge === "mot_phan") ? 1 : 0;
   }
   for (const p of PROVINCES)
@@ -255,20 +260,15 @@ export function buildStats(units, docs) {
     (n, p) => n + p.merged.split(",").length,
     0,
   );
-  const total = Object.values(perProvince).reduce(
-    (a, s) => ({
-      newUnits: a.newUnits + s.newUnits,
-      oldUnits: a.oldUnits + s.oldUnits,
-    }),
-    { newUnits: 0, oldUnits: 0 },
-  );
+  const newUnits = Object.values(perProvince).reduce((n, s) => n + s.newUnits, 0);
   // văn bản căn cứ: nghị quyết cả nước + các nghị quyết đã nạp, không đếm trùng
   const docCodes = new Set([NATIONAL_BASIS.code, ...docs.map((d) => d.code)]);
   return {
     provinces: PROVINCES.length,
     oldProvinces,
-    oldUnits: total.oldUnits,
-    newUnits: total.newUnits,
+    oldUnits: allOld.size,
+    mappings: units.reduce((n, u) => n + u.oldUnits.length, 0),
+    newUnits,
     docs: docCodes.size,
     perProvince,
   };

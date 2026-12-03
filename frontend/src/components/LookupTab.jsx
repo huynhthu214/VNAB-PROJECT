@@ -21,7 +21,7 @@ function allMatch(field, toks) {
 }
 
 /* Tìm theo tên đơn vị cũ, đơn vị mới hoặc quận/huyện cũ — không phân biệt dấu */
-export function searchUnits(units, query, scope) {
+function searchUnits(units, query, scope) {
   const q = fold(query)
     .replace(/[?.,;:!]/g, " ")
     .trim();

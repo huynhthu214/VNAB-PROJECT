@@ -225,6 +225,12 @@ const STAT_DEFS = [
     sub: () => "phường, xã, đặc khu",
   },
   {
+    key: "mappings",
+    icon: "merge",
+    label: "Dòng ánh xạ cấp xã",
+    sub: () => "quan hệ cũ – mới từ danh mục đã tải",
+  },
+  {
     key: "docs",
     icon: "file",
     label: "Văn bản căn cứ",

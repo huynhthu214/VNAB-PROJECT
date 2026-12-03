@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   PROVINCES,
   provinceByCode,
@@ -97,10 +97,13 @@ export default function ExploreTab({
   const [limit, setLimit] = useState(PAGE);
 
   // đổi tỉnh hoặc bộ lọc → về đầu danh sách
-  useEffect(() => {
+  const filterKey = JSON.stringify([province, q, onlyPartial, onlyMany, sort]);
+  const [previousFilterKey, setPreviousFilterKey] = useState(filterKey);
+  if (filterKey !== previousFilterKey) {
+    setPreviousFilterKey(filterKey);
     setOpenIds(new Set());
     setLimit(PAGE);
-  }, [province, q, onlyPartial, onlyMany, sort]);
+  }
 
   const provUnits = useMemo(
     () => units.filter((u) => u.province === province),
