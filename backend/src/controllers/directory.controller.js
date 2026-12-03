@@ -1,13 +1,7 @@
-// src/controllers/directory.controller.js
-// Hai endpoint cho các tab Tra cứu / Khám phá / Giới thiệu của frontend:
-//   GET /api/v1/units?province_code=HCM      (hoặc ?province_id=1)
-//   GET /api/v1/legal-documents
-// Chỉ đọc bảng sẵn có: provinces_new, admin_units_new, unit_mapping,
-// admin_units_old, legal_documents (đúng schema do import_excel_to_db.js tạo).
 const pool = require("../config/db");
 
-const CACHE_MS = 5 * 60 * 1000; // dữ liệu hầu như tĩnh -> cache bộ nhớ 5 phút
-const cache = new Map(); // key -> { at, body }
+const CACHE_MS = 5 * 60 * 1000;
+const cache = new Map();
 
 function fail(res, status, error_code, message) {
   return res
@@ -15,7 +9,6 @@ function fail(res, status, error_code, message) {
     .json({ success: false, data: null, message, error_code });
 }
 
-// Gom các dòng (mỗi dòng = 1 cặp đơn vị cũ -> mới) thành mỗi đơn vị mới 1 phần tử.
 function buildUnits(rows) {
   const byNew = new Map();
   for (const r of rows) {
@@ -32,16 +25,17 @@ function buildUnits(rows) {
       };
       byNew.set(r.new_id, u);
     }
-    // mỗi đơn vị mới lấy văn bản của dòng đầu tiên có văn bản
     if (!u.decision_number && r.decision_number) {
       u.decision_number = r.decision_number;
       u.decision_date = r.decision_date || "";
       u.source_url = r.source_url || "";
     }
     u.old_units.push({
+      id: r.old_id,
       name: r.old_name,
       type: r.old_type || "",
       parent_name: r.parent_name || "",
+      province_old: r.province_old || "",
       merge_type: r.merge_type === "mot_phan" ? "mot_phan" : "toan_bo",
     });
   }
@@ -68,23 +62,23 @@ async function listUnits(req, res) {
       );
     }
 
-    const key = `units:${where}:${param}`;
+    const key = `units:v2:${where}:${param}`;
     const hit = cache.get(key);
     if (hit && Date.now() - hit.at < CACHE_MS) {
       res.set("Cache-Control", "public, max-age=300");
       return res.json(hit.body);
     }
 
-    // to_jsonb(nu)->>'headquarters_address': lấy trụ sở nếu bảng có cột đó,
-    // không có thì trả NULL chứ không làm câu truy vấn lỗi.
     const { rows } = await pool.query(
       `SELECT nu.id AS new_id,
               nu.name AS new_unit_name,
               nu.unit_type AS new_unit_type,
               to_jsonb(nu)->>'headquarters_address' AS headquarters_address,
+              ou.id AS old_id,
               ou.name AS old_name,
               ou.unit_type AS old_type,
               ou.parent_name,
+              ou.province_old,
               um.merge_type,
               ld.doc_code AS decision_number,
               to_char(ld.issue_date, 'YYYY-MM-DD') AS decision_date,
@@ -93,7 +87,7 @@ async function listUnits(req, res) {
          JOIN provinces_new pn ON pn.id = nu.province_new_id
          JOIN unit_mapping um ON um.new_unit_id = nu.id
          JOIN admin_units_old ou ON ou.id = um.old_unit_id
-         LEFT JOIN legal_documents ld ON ld.id = um.decision_document_id
+         LEFT JOIN legal_documents ld ON ld.id = um.decision_document_id AND ld.id > 0
         WHERE ${where}
         ORDER BY nu.name, ou.name`,
       [param],
@@ -112,7 +106,6 @@ async function listUnits(req, res) {
       "[directory] listUnits:",
       err.code || err.name,
       err.message || (err.errors || []).map((e) => e.message).join(" | "),
-      err.stack,
     );
     return fail(res, 500, "INTERNAL_ERROR", "Không đọc được danh sách đơn vị.");
   }
@@ -122,13 +115,13 @@ async function listLegalDocuments(_req, res) {
   try {
     const hit = cache.get("docs");
     if (hit && Date.now() - hit.at < CACHE_MS) return res.json(hit.body);
-    // không SELECT full_text (rất nặng)
     const { rows } = await pool.query(
       `SELECT doc_code, title,
               to_char(issue_date, 'YYYY-MM-DD') AS issue_date,
               source_url
          FROM legal_documents
         WHERE doc_code IS NOT NULL
+          AND id > 0 -- id âm là tài liệu tổng hợp tự động (chunk synthetic), không phải văn bản pháp lý
         ORDER BY issue_date DESC NULLS LAST, doc_code`,
     );
     const body = { success: true, data: rows, message: "OK" };
@@ -136,10 +129,9 @@ async function listLegalDocuments(_req, res) {
     return res.json(body);
   } catch (err) {
     console.error(
-      "[directory] listUnits:",
+      "[directory] listLegalDocuments:",
       err.code || err.name,
       err.message || (err.errors || []).map((e) => e.message).join(" | "),
-      err.stack,
     );
     return fail(
       res,

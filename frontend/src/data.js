@@ -1,12 +1,3 @@
-/* =========================================================
-   DỮ LIỆU TĨNH DÙNG CHUNG CHO CÁC TAB
-   ========================================================= */
-
-/* 8 tỉnh/thành miền Nam sau sáp nhập (Nghị quyết 202/2025/QH15).
-   - code     : khóa dùng trong giao diện + khớp với mapData.js
-   - apiCode  : khớp cột provinces_new.code trong DB (null → dùng dữ liệu mẫu)
-   - oldCodes : mã tỉnh cũ (GSO) để vẽ bản đồ
-   - color    : màu nhận diện trên bản đồ */
 export const PROVINCES = [
   {
     code: "tphcm",
@@ -264,8 +255,6 @@ export const MOCK_UNITS = [
    TIỆN ÍCH CHUỖI
    ========================================================= */
 
-// Bỏ dấu tiếng Việt, theo từng ký tự để độ dài chuỗi gốc và chuỗi đã bỏ dấu
-// luôn bằng nhau (cần cho việc tô sáng đoạn khớp).
 export function fold(s) {
   let out = "";
   for (const ch of String(s ?? "").normalize("NFC")) {
@@ -296,11 +285,16 @@ export function formatDate(iso) {
 }
 
 export function mergeLabel(m) {
-  return m === "mot_phan" ? "Một phần" : "Toàn bộ";
+  return (
+    {
+      mot_phan: "Một phần",
+      toan_bo: "Toàn bộ",
+      khong_sap_xep: "Không sắp xếp",
+      chuyen_doi: "Chuyển đổi",
+    }[m] || "Chưa xác định"
+  );
 }
 
-/* Chuyển MOCK_UNITS (mỗi dòng = 1 đơn vị mới + nhiều đơn vị cũ) về dạng chuẩn
-   mà các tab dùng: xem normalizeApiUnit trong api.js cho dạng từ backend. */
 export function mockToUnits() {
   return MOCK_UNITS.map((u, i) => ({
     id: `mock_${i}`,
@@ -344,8 +338,6 @@ export const FALLBACK_DOCS = [
   },
 ];
 
-/* Câu hỏi gợi ý ở tab Hỏi đáp: lấy từ chính dữ liệu của tỉnh đang chọn
-   (đơn vị cấp xã, huyện cũ) thay vì hỏi chung về tên tỉnh. */
 const SUGGEST_TYPES = ["Xã", "Phường", "Thị trấn", "Huyện", "Quận", "Đặc khu"];
 
 function withKind(name, type) {
@@ -364,9 +356,20 @@ function hashStr(s) {
 export function buildSuggestions(units, provinceCode, seed = 0) {
   const list = (units || []).filter((u) => u.province === provinceCode);
   if (!list.length) return [];
-  // xáo trộn ổn định theo seed: mỗi cuộc trò chuyện mới thấy gợi ý khác
   const rank = (u) => hashStr(`${seed}|${u.newName}`);
   const sorted = [...list].sort((a, b) => rank(a) - rank(b));
+
+  const nameKeys = new Map();
+  for (const u of list)
+    for (const o of u.oldUnits) {
+      const k = fold(o.name);
+      if (!nameKeys.has(k)) nameKeys.set(k, new Set());
+      nameKeys.get(k).add(o.key || `${k}|${fold(o.parent)}`);
+    }
+  const askable = (o) =>
+    SUGGEST_TYPES.includes(o.type) &&
+    nameKeys.get(fold(o.name)).size === 1 &&
+    !/(^|\s)\d+$/.test(o.name.trim());
 
   const out = [];
   const used = new Set();
@@ -378,9 +381,7 @@ export function buildSuggestions(units, provinceCode, seed = 0) {
 
   // 1) một đơn vị cũ sáp nhập toàn bộ: hỏi xuôi
   for (const u of sorted) {
-    const o = u.oldUnits.find(
-      (x) => x.merge === "toan_bo" && SUGGEST_TYPES.includes(x.type),
-    );
+    const o = u.oldUnits.find((x) => x.merge === "toan_bo" && askable(x));
     if (o) {
       add(`${withKind(o.name, o.type)} cũ nay thuộc đơn vị nào?`);
       break;
@@ -397,18 +398,15 @@ export function buildSuggestions(units, provinceCode, seed = 0) {
   }
   // 3) đơn vị cũ chỉ nhận một phần: hỏi để thấy bị chia ra
   for (const u of sorted) {
-    const o = u.oldUnits.find(
-      (x) => x.merge === "mot_phan" && SUGGEST_TYPES.includes(x.type),
-    );
+    const o = u.oldUnits.find((x) => x.merge === "mot_phan" && askable(x));
     if (o) {
       add(`${withKind(o.name, o.type)} cũ nay được chia vào những đơn vị nào?`);
       break;
     }
   }
-  // bổ sung cho đủ 3 câu nếu thiếu dạng nào đó
   for (const u of sorted) {
     if (out.length >= 3) break;
-    const o = u.oldUnits.find((x) => SUGGEST_TYPES.includes(x.type));
+    const o = u.oldUnits.find(askable);
     if (o) add(`${withKind(o.name, o.type)} cũ nay thuộc đơn vị nào?`);
   }
   return out;

@@ -1,9 +1,6 @@
 const pool = require("../config/db");
 const { success, fail } = require("../utils/response");
 
-// Mã tỉnh (cột provinces_new.code: HCM, VL...) là khóa ổn định giữa các máy/DB; id thì khác nhau theo DB.
-// Nếu DB chưa chạy migration thêm cột code (lỗi 42703) thì vẫn trả dữ liệu như cũ với code = null.
-
 // GET /provinces?page=&limit=
 async function list(req, res) {
   try {
@@ -80,7 +77,6 @@ async function getById(req, res) {
 
     let provinceResult;
     if (/^[A-Za-z]{2,5}$/.test(raw)) {
-      // tra theo mã tỉnh
       try {
         provinceResult = await pool.query(
           `SELECT id, code, name AS new_name, effective_date FROM provinces_new WHERE code = $1`,
@@ -88,7 +84,7 @@ async function getById(req, res) {
         );
       } catch (err) {
         if (err.code !== "42703") throw err;
-        return notFound(); // DB chưa có cột code
+        return notFound();
       }
     } else {
       const idNum = parseInt(raw.replace("province_", ""));

@@ -11,7 +11,6 @@ const directoryController = require("../controllers/directory.controller");
 
 router.get("/health", healthController.check);
 
-// LƯU Ý: /search phải khai báo TRƯỚC /:id (Express match theo thứ tự khai báo)
 router.get("/provinces/search", provincesController.searchByOldName);
 router.get("/provinces/:id", provincesController.getById);
 router.get("/provinces", provincesController.list);

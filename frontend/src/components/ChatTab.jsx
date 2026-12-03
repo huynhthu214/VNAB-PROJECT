@@ -10,22 +10,12 @@ import {
 import { STORE_KEY, loadUi, saveUi } from "../storage.js";
 import { Icon, SealMark, ProvinceChips } from "./shared.jsx";
 
-/* =========================================================
-   LOGIC HỎI ĐÁP — giữ nguyên từ App.jsx cũ.
-   Khác biệt duy nhất: tỉnh đang chọn nay do App quản lý (props
-   province / onProvince) để dùng chung với các tab khác.
-   ========================================================= */
 function useLiveApi(provinceCode) {
   return Boolean(provinceByCode(provinceCode)?.apiCode);
 }
 const MODEL_OPTIONS = [
   { value: "rule_based", label: "Model 1: Rule-based", short: "Rule-based" },
   { value: "naive_rag", label: "Model 2: Naive RAG", short: "Naive RAG" },
-  {
-    value: "advanced_rag",
-    label: "Model 3: Advanced RAG",
-    short: "Advanced RAG",
-  },
   { value: "modular_rag", label: "Model 4: Modular RAG", short: "Modular RAG" },
 ];
 
@@ -33,6 +23,14 @@ const ANSWER_TYPE_LABEL = {
   structured_lookup: "Tra cứu trực tiếp",
   rag_generated: "Tổng hợp từ văn bản",
 };
+
+function timestamp() {
+  return Date.now();
+}
+
+function browserNow() {
+  return performance.now();
+}
 
 function fmtNum(n) {
   return typeof n === "number" ? n.toFixed(3) : String(n ?? "—");
@@ -51,6 +49,13 @@ function formatAnswerText(text) {
     .replace(/\.\s+(?=Vui lòng)/g, ".\n\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+function isSyntheticSource(src) {
+  return (
+    /^internal:/i.test(src.source_url || "") ||
+    /tổng hợp tự động|synthetic/i.test(src.title || "")
+  );
 }
 
 function normalize(s) {
@@ -103,25 +108,29 @@ function mockAsk(question, selectedProvince) {
   };
 }
 
-const DEFAULT_MODEL = "modular_rag";
+const DEFAULT_MODEL = "rule_based";
+const QA_TIMEOUT_MS = 60_000;
 const DEFAULT_PROVIDER = "gemini";
 // Backend nhận province_code (mã viết tắt trong provinces_new.code) vì id số khác nhau giữa các máy.
 const QUESTION_MAX_LENGTH = 500; // khớp giới hạn ở qa.controller.js
 
 // Chuyển phản hồi lỗi của backend thành câu hiển thị cho người dùng
-function errorMessage(resp) {
+function errorMessage(resp, model) {
   switch (resp?.error_code) {
-    case "RATE_LIMITED": {
-      const sec = resp.retry_after_ms
-        ? Math.ceil(resp.retry_after_ms / 1000)
-        : null;
-      return `${resp.message}${sec ? ` (thử lại sau khoảng ${sec} giây)` : ""}`;
-    }
-    case "SERVICE_UNAVAILABLE":
+    case "TIMEOUT":
+      return "Đã hết thời gian chờ. Bạn có thể thử lại.";
+    case "CONNECTION_ERROR":
+      return "Không kết nối được máy chủ. Hãy kiểm tra backend đang chạy.";
+    case "RATE_LIMITED":
+      return resp.retry_after_ms > 0
+        ? `Dịch vụ đang giới hạn lượt gọi. Thử lại sau khoảng ${Math.ceil(resp.retry_after_ms / 1000)} giây.`
+        : "Dịch vụ đang giới hạn lượt gọi. Hãy thử lại sau.";
     case "VALIDATION_ERROR":
-      return resp.message;
+      return "Câu hỏi hoặc phạm vi chưa hợp lệ. Hãy kiểm tra và thử lại.";
     default:
-      return "Hệ thống chưa trả lời được lúc này. Hãy thử lại sau ít phút, hoặc chọn nhà cung cấp LLM khác ở mục Tùy chọn.";
+      return model === "rule_based"
+        ? "Dịch vụ tra cứu chưa trả lời được. Hãy thử lại sau."
+        : "Dịch vụ RAG chưa trả lời được. Hãy kiểm tra cấu hình nhà cung cấp và API key trên backend, hoặc dùng Rule-based.";
   }
 }
 // Giá trị phải khớp khóa trong PROVIDERS của qa.controller.js
@@ -181,6 +190,7 @@ export default function ChatTab({
   onProvince,
   prefill,
   units,
+  basis,
 }) {
   // đọc lịch sử và trạng thái giao diện đã lưu (một lần khi mở trang)
   const [initial] = useState(() => {
@@ -225,6 +235,23 @@ export default function ChatTab({
     (a, b) => b.updatedAt - a.updatedAt,
   );
 
+  // Reset the draft when the surrounding navigation changes its context.
+  const [previousPrefill, setPreviousPrefill] = useState(null);
+  if (prefill !== previousPrefill) {
+    setPreviousPrefill(prefill);
+    if (prefill?.nonce) {
+      setActiveId(null);
+      setChatInput(prefill.text || "");
+    }
+  } else if (active && active.province !== selectedProvince) {
+    setActiveId(null);
+    setChatInput("");
+  }
+
+  useEffect(() => {
+    if (prefill?.nonce) textareaRef.current?.focus();
+  }, [prefill]);
+
   // ---------- effects ----------
   useEffect(() => {
     try {
@@ -241,29 +268,10 @@ export default function ChatTab({
     saveUi({ activeId, model, provider });
   }, [activeId, model, provider]);
 
-  // tỉnh bị đổi từ nơi khác (bản đồ, tab khác): bỏ cuộc trò chuyện của tỉnh cũ
   useEffect(() => {
-    if (active && active.province !== selectedProvince) {
-      setActiveId(null);
-      setChatInput("");
-    }
-  }, [selectedProvince, active]);
-
-  // câu hỏi được chuyển sang từ tab Tra cứu/Khám phá: đặt vào ô nhập, chưa gửi
-  useEffect(() => {
-    if (!prefill?.nonce) return;
-    setActiveId(null);
-    setChatInput(prefill.text || "");
-    setTimeout(() => textareaRef.current?.focus(), 0);
-  }, [prefill?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!isLive) {
-      setBackendOk(null);
-      return;
-    }
+    if (!isLive) return;
     let cancelled = false;
-    fetch(`${API_BASE_URL}/health`)
+    fetch(`${API_BASE_URL}/health`, { signal: AbortSignal.timeout(5_000) })
       .then((r) => r.json())
       .then((body) => {
         if (!cancelled) setBackendOk(body.success === true);
@@ -330,6 +338,8 @@ export default function ChatTab({
   }
 
   function newChat() {
+    setModel(DEFAULT_MODEL);
+    setProvider(DEFAULT_PROVIDER);
     setActiveId(null);
     setChatInput("");
     setSidebarOpen(false);
@@ -401,7 +411,7 @@ export default function ChatTab({
     updateConversation(active.id, (c) => ({
       ...c,
       messages: c.messages.slice(0, -1),
-      updatedAt: Date.now(),
+      updatedAt: timestamp(),
     }));
     runQuery(active.id, active.sessionId, q);
   }
@@ -418,7 +428,7 @@ export default function ChatTab({
       updateConversation(active.id, (c) => ({
         ...c,
         messages: c.messages.slice(0, index),
-        updatedAt: Date.now(),
+        updatedAt: timestamp(),
       }));
     }
     setChatInput(text);
@@ -435,14 +445,14 @@ export default function ChatTab({
     let sessionId;
     if (!convId) {
       convId = makeId();
-      sessionId = "demo_" + Date.now();
+      sessionId = "demo_" + timestamp();
       const conv = {
         id: convId,
         province: selectedProvince,
         title: makeTitle(q),
         sessionId,
         messages: [userMsg],
-        updatedAt: Date.now(),
+        updatedAt: timestamp(),
       };
       setConversations((prev) => [conv, ...prev]);
       setActiveId(convId);
@@ -451,7 +461,7 @@ export default function ChatTab({
       updateConversation(convId, (c) => ({
         ...c,
         messages: [...c.messages, userMsg],
-        updatedAt: Date.now(),
+        updatedAt: timestamp(),
       }));
     }
     setChatInput("");
@@ -466,11 +476,13 @@ export default function ChatTab({
     const providerAtSend = modelAtSend !== "rule_based" ? provider : undefined;
     setTypingId(convId);
 
+    const startedAt = browserNow();
     let response;
     if (isLive) {
       try {
         const r = await fetch(`${API_BASE_URL}/qa/ask`, {
           method: "POST",
+          signal: AbortSignal.timeout(QA_TIMEOUT_MS),
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             question: q,
@@ -481,19 +493,22 @@ export default function ChatTab({
           }),
         });
         // 400/429/503 vẫn trả JSON chuẩn {success:false, error_code, message}
-        response = await r.json().catch(() => ({
-          success: false,
-          data: null,
-          message: `Máy chủ trả về lỗi ${r.status}.`,
-          error_code: "INTERNAL_ERROR",
-        }));
-      } catch {
+        response = await r.json().catch((error) => {
+          if (error.name === "AbortError" || error.name === "TimeoutError")
+            throw error;
+          return {
+            success: false,
+            data: null,
+            error_code: r.status === 429 ? "RATE_LIMITED" : "INTERNAL_ERROR",
+          };
+        });
+        if (!r.ok) response = { ...response, success: false, data: null };
+      } catch (error) {
         response = {
           success: false,
-          data: null,
-          message:
-            "Không kết nối được máy chủ. Hãy kiểm tra backend đang chạy.",
-          error_code: "INTERNAL_ERROR",
+          error_code: ["TimeoutError", "AbortError"].includes(error.name)
+            ? "TIMEOUT"
+            : "CONNECTION_ERROR",
         };
       }
     } else {
@@ -516,12 +531,16 @@ export default function ChatTab({
         modelUsed: isLive ? modelAtSend : null,
         providerUsed: isLive ? providerAtSend || null : null,
         rewritten: d.rewritten_question || null,
+        elapsedMs: Math.round(browserNow() - startedAt),
       };
-    } else if (response.success === false) {
+    } else if (
+      response.success === false &&
+      response.error_code !== "NO_ANSWER_FOUND"
+    ) {
       botMsg = {
         role: "bot",
         kind: "no-answer",
-        content: errorMessage(response),
+        content: errorMessage(response, modelAtSend),
       };
     } else {
       // backend gắn cứng "TP.HCM" trong suggestion nên tự dựng câu theo tỉnh đang chọn
@@ -538,7 +557,7 @@ export default function ChatTab({
     updateConversation(convId, (c) => ({
       ...c,
       messages: [...c.messages, botMsg],
-      updatedAt: Date.now(),
+      updatedAt: timestamp(),
     }));
   }
 
@@ -564,6 +583,29 @@ export default function ChatTab({
         ? "Backend không phản hồi"
         : "Đang kiểm tra backend";
   const nearLimit = chatInput.length >= QUESTION_MAX_LENGTH - 80;
+  const basisDoc = basis?.[selectedProvince];
+  const fineprint = (
+    <>
+      Văn bản tham khảo của tỉnh:{" "}
+      {basisDoc ? (
+        basisDoc.url ? (
+          <a
+            className="fine-link"
+            href={basisDoc.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Nghị quyết {basisDoc.code}
+          </a>
+        ) : (
+          `Nghị quyết ${basisDoc.code}`
+        )
+      ) : (
+        currentProvince.legalBasis || GENERIC_LEGAL_BASIS
+      )}
+      . Hãy đối chiếu văn bản gốc khi dùng cho thủ tục pháp lý.
+    </>
+  );
 
   return (
     <div
@@ -670,20 +712,24 @@ export default function ChatTab({
                     ))}
                   </div>
                 </div>
-                <label className="opts-row">
-                  <span className="opts-cap">Nhà cung cấp LLM</span>
-                  <select
-                    value={provider}
-                    onChange={(e) => setProvider(e.target.value)}
-                    disabled={!isLive || model === "rule_based"}
-                  >
-                    {PROVIDER_OPTIONS.map((po) => (
-                      <option key={po.value} value={po.value}>
-                        {po.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {model === "rule_based" ? (
+                  <p>Tra cứu theo luật và dữ liệu có cấu trúc.</p>
+                ) : (
+                  <label className="opts-row">
+                    <span className="opts-cap">Nhà cung cấp LLM</span>
+                    <select
+                      value={provider}
+                      onChange={(e) => setProvider(e.target.value)}
+                      disabled={!isLive}
+                    >
+                      {PROVIDER_OPTIONS.map((po) => (
+                        <option key={po.value} value={po.value}>
+                          {po.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <div
                   className={`status ${statusKind}`}
                   title={isLive ? `API: ${API_BASE_URL}` : undefined}
@@ -806,14 +852,21 @@ export default function ChatTab({
                           {(m.sources || []).length > 0 && (
                             <div className="sources">
                               <span className="sources-title">
-                                Căn cứ pháp lý
+                                Metadata nguồn do hệ thống trả về
                               </span>
-                              {(m.sources || []).map((src, si) => {
-                                const label = `${src.title}${src.section ? `, ${src.section}` : ""}`;
+                              {m.sources.map((src, si) => {
+                                const synthetic = isSyntheticSource(src);
+                                const title =
+                                  src.title ||
+                                  src.doc_code ||
+                                  "Nguồn chưa có tên";
+                                const section = src.section
+                                  ? `, ${src.section}`
+                                  : "";
+                                const label = `${synthetic ? "Dữ liệu tổng hợp nội bộ · " : ""}${title}${section}`;
                                 const icon = <Icon name="file" size={13} />;
-                                return /^https?:\/\//.test(
-                                  src.source_url || "",
-                                ) ? (
+                                return !synthetic &&
+                                  /^https?:\/\//.test(src.source_url || "") ? (
                                   <a
                                     key={si}
                                     className="source-chip link"
@@ -868,6 +921,12 @@ export default function ChatTab({
                           <details className="tech">
                             <summary>Chi tiết kỹ thuật</summary>
                             <dl className="tech-grid">
+                              {Number.isFinite(m.elapsedMs) && (
+                                <>
+                                  <dt>Thời gian tại trình duyệt</dt>
+                                  <dd>{m.elapsedMs} ms</dd>
+                                </>
+                              )}
                               <dt>answer_type</dt>
                               <dd>{m.answerType}</dd>
                               <dt>
@@ -930,7 +989,11 @@ export default function ChatTab({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
                     e.preventDefault();
                     sendChat();
                   }
@@ -951,9 +1014,7 @@ export default function ChatTab({
               </button>
             </div>
             <p className="fineprint">
-              {isLive
-                ? `Căn cứ: ${currentProvince.legalBasis || GENERIC_LEGAL_BASIS}. Hãy đối chiếu văn bản gốc khi dùng cho thủ tục pháp lý.`
-                : "Đang dùng dữ liệu minh họa của tỉnh này."}
+              {isLive ? fineprint : "Đang dùng dữ liệu minh họa của tỉnh này."}
             </p>
           </div>
         </div>

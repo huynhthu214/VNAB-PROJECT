@@ -49,7 +49,7 @@ const FAQ = [
   },
   {
     q: "Phường, xã “không sắp xếp” được hiển thị thế nào?",
-    a: "Đơn vị giữ nguyên địa giới được xem là chuyển “Toàn bộ” sang đơn vị mới cùng tên.",
+    a: "Danh mục hiện tại có thể trả nhãn “Toàn bộ” cho đơn vị cùng tên. Hãy đối chiếu nghị quyết để xác nhận trường hợp không sắp xếp.",
   },
   {
     q: "Tôi nên tra cứu hay hỏi đáp?",
@@ -58,16 +58,24 @@ const FAQ = [
 ];
 
 export default function AboutTab({ docs, stats, actions }) {
+  const national = docs.find((d) => d.code === NATIONAL_BASIS.code);
   return (
     <div className="page ab">
       <div className="wrap narrow">
         <header className="page-head">
           <h1>Giới thiệu & văn bản pháp lý</h1>
+          <h2>Xây dựng hệ thống hỏi đáp tự động về địa giới hành chính khu vực miền Nam Việt Nam sau sáp nhập</h2>
           <p>
             Công cụ giúp tra cứu sự thay đổi của các đơn vị hành chính cấp xã
             sau đợt sắp xếp năm 2025 tại 8 tỉnh, thành phố miền Nam.
           </p>
         </header>
+
+        <section className="ab-sec">
+          <h2>Dữ liệu và công nghệ</h2>
+          <p>Bộ VNAB phục vụ đánh giá nghiên cứu. Website dùng kho tri thức riêng trong PostgreSQL/pgvector, gồm dữ liệu ánh xạ và văn bản pháp lý.</p>
+          <p>Demo cung cấp Rule-based, Naive RAG và Modular RAG. React/Vite gọi API Express. Các nhánh truy xuất ngữ nghĩa sử dụng dịch vụ FastAPI tạo vector.</p>
+        </section>
 
         <section className="ab-sec">
           <h2>Cách sử dụng</h2>
@@ -98,8 +106,7 @@ export default function AboutTab({ docs, stats, actions }) {
               <LineageFlow unit={EX_FULL} />
               <p>
                 Toàn bộ địa giới và dân cư của đơn vị cũ nằm trong đơn vị mới.
-                Gồm cả trường hợp nhiều đơn vị cũ nhập lại và trường hợp không
-                sắp xếp.
+                Có thể có nhiều đơn vị cũ cùng nhập vào một đơn vị mới.
               </p>
             </div>
             <div className="ex-card">
@@ -132,7 +139,9 @@ export default function AboutTab({ docs, stats, actions }) {
                   {oldProvinceList(p).join(" · ")}
                 </span>
                 <span className="scope-n">
-                  {(stats.perProvince[p.code]?.newUnits ?? 0).toLocaleString("vi-VN")}{" "}
+                  {(stats.perProvince[p.code]?.newUnits ?? 0).toLocaleString(
+                    "vi-VN",
+                  )}{" "}
                   đơn vị cấp xã mới
                 </span>
               </button>
@@ -140,7 +149,7 @@ export default function AboutTab({ docs, stats, actions }) {
           </div>
         </section>
 
-        <section className="ab-sec">
+        <section className="ab-sec" id="van-ban">
           <h2>Văn bản căn cứ</h2>
           <ul className="docs">
             <li className="doc national">
@@ -154,6 +163,16 @@ export default function AboutTab({ docs, stats, actions }) {
                   Cả nước · có hiệu lực từ 01/07/2025
                 </span>
               </div>
+              {national?.url && (
+                <a
+                  className="doc-link"
+                  href={national.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Xem văn bản <Icon name="external" size={14} />
+                </a>
+              )}
             </li>
             {docs
               .filter((d) => d.code !== NATIONAL_BASIS.code)

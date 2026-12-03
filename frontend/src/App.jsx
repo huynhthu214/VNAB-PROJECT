@@ -10,10 +10,6 @@ import LookupTab from "./components/LookupTab.jsx";
 import ExploreTab from "./components/ExploreTab.jsx";
 import AboutTab from "./components/AboutTab.jsx";
 
-/* =========================================================
-   KHUNG ỨNG DỤNG: điều hướng tab (đồng bộ với #/đường-dẫn),
-   tỉnh đang chọn dùng chung cho mọi tab.
-   ========================================================= */
 const TABS = [
   { id: "overview", slug: "tong-quan", label: "Tổng quan", icon: "map" },
   { id: "chat", slug: "hoi-dap", label: "Hỏi đáp", icon: "ask" },
@@ -39,7 +35,19 @@ function PageFooter({ go }) {
           Thông tin mang tính tra cứu, tham khảo. Hãy đối chiếu văn bản gốc khi
           dùng cho thủ tục hành chính hoặc pháp lý.
         </p>
-        <button className="link-btn" onClick={() => go("about")}>
+        <button
+          className="link-btn"
+          onClick={() => {
+            go("about");
+            setTimeout(
+              () =>
+                document
+                  .getElementById("van-ban")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+              120,
+            );
+          }}
+        >
           Xem văn bản căn cứ <Icon name="arrow" size={15} />
         </button>
       </div>
@@ -57,7 +65,7 @@ export default function App() {
   });
   const [lookupAll, setLookupAll] = useState(false);
   const [lookupQuery, setLookupQuery] = useState("");
-  const [prefill, setPrefill] = useState(null); // { text, nonce } cho tab Hỏi đáp
+  const [prefill, setPrefill] = useState(null);
 
   const dir = useDirectory();
   const stats = useMemo(
@@ -190,6 +198,7 @@ export default function App() {
           onProvince={pickProvince}
           prefill={prefill}
           units={dir.units}
+          basis={dir.basis}
         />
 
         {tab !== "chat" && (
@@ -200,6 +209,8 @@ export default function App() {
                 loading={dir.loading}
                 actions={actions}
                 onHeroSearch={heroSearch}
+                failed={dir.failed}
+                onRetry={dir.reload}
               />
             )}
             {tab === "lookup" && (
@@ -212,6 +223,8 @@ export default function App() {
                 query={lookupQuery}
                 onQuery={setLookupQuery}
                 onAsk={ask}
+                failed={dir.failed}
+                onRetry={dir.reload}
               />
             )}
             {tab === "explore" && (
@@ -221,6 +234,8 @@ export default function App() {
                 province={province}
                 onProvince={pickProvince}
                 onAsk={ask}
+                failed={dir.failed}
+                onRetry={dir.reload}
               />
             )}
             {tab === "about" && (
