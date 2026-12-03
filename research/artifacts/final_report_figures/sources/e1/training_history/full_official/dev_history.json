@@ -1,0 +1,26 @@
+[
+  {
+    "epoch": 1,
+    "tag": "epoch_1_dev",
+    "samples": 482,
+    "EM_percent": 22.61410788381743,
+    "F1_percent": 69.00018895142634,
+    "avg_latency_ms": 20.959428890039955
+  },
+  {
+    "epoch": 2,
+    "tag": "epoch_2_dev",
+    "samples": 482,
+    "EM_percent": 21.991701244813278,
+    "F1_percent": 69.92673378826059,
+    "avg_latency_ms": 20.73645588174564
+  },
+  {
+    "epoch": 3,
+    "tag": "epoch_3_dev",
+    "samples": 482,
+    "EM_percent": 24.688796680497926,
+    "F1_percent": 69.859259234075,
+    "avg_latency_ms": 20.972282165974857
+  }
+]

@@ -1,0 +1,58 @@
+﻿split,product,type,samples,total_samples
+train,Full QA,T1,136,199
+train,Full QA,T2,9,199
+train,Full QA,T3,16,199
+train,Full QA,T4,9,199
+train,Full QA,T5,14,199
+train,Full QA,T6,6,199
+train,Full QA,T7,9,199
+train,MRC,T1,126,126
+dev,Full QA,T1,37,50
+dev,Full QA,T2,3,50
+dev,Full QA,T3,1,50
+dev,Full QA,T4,2,50
+dev,Full QA,T5,2,50
+dev,Full QA,T6,2,50
+dev,Full QA,T7,1,50
+dev,Full QA,T8_ambiguous,1,50
+dev,Full QA,T8_out_of_scope,1,50
+dev,MRC,T1,37,37
+main,Full QA,T1,23,76
+main,Full QA,T5,27,76
+main,Full QA,T6,20,76
+main,Full QA,T7,6,76
+main,MRC,T1,23,29
+main,MRC,T7,6,29
+challenge,Full QA,T2,7,24
+challenge,Full QA,T4,5,24
+challenge,Full QA,T5,10,24
+challenge,Full QA,T6,2,24
+train_dev,Full QA,T1,173,249
+train_dev,Full QA,T2,12,249
+train_dev,Full QA,T3,17,249
+train_dev,Full QA,T4,11,249
+train_dev,Full QA,T5,16,249
+train_dev,Full QA,T6,8,249
+train_dev,Full QA,T7,10,249
+train_dev,Full QA,T8_ambiguous,1,249
+train_dev,Full QA,T8_out_of_scope,1,249
+train_dev,MRC,T1,163,163
+test_total,Full QA,T1,23,100
+test_total,Full QA,T2,7,100
+test_total,Full QA,T4,5,100
+test_total,Full QA,T5,37,100
+test_total,Full QA,T6,22,100
+test_total,Full QA,T7,6,100
+test_total,MRC,T1,23,29
+test_total,MRC,T7,6,29
+all,Full QA,T1,196,349
+all,Full QA,T2,19,349
+all,Full QA,T3,17,349
+all,Full QA,T4,16,349
+all,Full QA,T5,53,349
+all,Full QA,T6,30,349
+all,Full QA,T7,16,349
+all,Full QA,T8_ambiguous,1,349
+all,Full QA,T8_out_of_scope,1,349
+all,MRC,T1,186,192
+all,MRC,T7,6,192

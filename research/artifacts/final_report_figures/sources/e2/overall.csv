@@ -1,0 +1,4 @@
+﻿method,samples,strict_em_percent,strict_f1_percent,normalized_em_percent,normalized_f1_percent
+C0,29,100.0,100.0,100.0,100.0
+M1,29,0.0,59.05615032538412,72.41379310344827,81.36407531026012
+M2,29,0.0,69.25287356321839,100.0,100.0

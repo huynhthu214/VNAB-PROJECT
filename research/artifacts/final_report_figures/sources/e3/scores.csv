@@ -1,0 +1,165 @@
+﻿split,method,dimension,value,n,asa_pass,lmsa_pass,asa_pct,lmsa_pct
+all,all,overall,all,300,177,98,59.0,32.666666666666664
+all,all,province,TP. Hồ Chí Minh,42,31,18,73.80952380952381,42.857142857142854
+all,all,province,Thành phố Cần Thơ,36,19,10,52.77777777777778,27.77777777777778
+all,all,province,Tỉnh An Giang,36,22,12,61.111111111111114,33.333333333333336
+all,all,province,Tỉnh Cà Mau,36,25,16,69.44444444444444,44.44444444444444
+all,all,province,Tỉnh Tây Ninh,36,24,16,66.66666666666667,44.44444444444444
+all,all,province,Tỉnh Vĩnh Long,42,15,4,35.714285714285715,9.523809523809524
+all,all,province,Tỉnh Đồng Nai,36,25,14,69.44444444444444,38.888888888888886
+all,all,province,Tỉnh Đồng Tháp,36,16,8,44.44444444444444,22.22222222222222
+all,all,type,T1,69,69,46,100.0,66.66666666666667
+all,all,type,T2,21,21,14,100.0,66.66666666666667
+all,all,type,T4,15,14,10,93.33333333333333,66.66666666666667
+all,all,type,T5,111,32,10,28.82882882882883,9.00900900900901
+all,all,type,T6,66,27,6,40.90909090909091,9.090909090909092
+all,all,type,T7,18,14,12,77.77777777777777,66.66666666666667
+all,modular_rag,overall,all,100,49,49,49.0,49.0
+all,modular_rag,province,TP. Hồ Chí Minh,14,9,9,64.28571428571429,64.28571428571429
+all,modular_rag,province,Thành phố Cần Thơ,12,5,5,41.666666666666664,41.666666666666664
+all,modular_rag,province,Tỉnh An Giang,12,6,6,50.0,50.0
+all,modular_rag,province,Tỉnh Cà Mau,12,8,8,66.66666666666667,66.66666666666667
+all,modular_rag,province,Tỉnh Tây Ninh,12,8,8,66.66666666666667,66.66666666666667
+all,modular_rag,province,Tỉnh Vĩnh Long,14,2,2,14.285714285714286,14.285714285714286
+all,modular_rag,province,Tỉnh Đồng Nai,12,7,7,58.333333333333336,58.333333333333336
+all,modular_rag,province,Tỉnh Đồng Tháp,12,4,4,33.333333333333336,33.333333333333336
+all,modular_rag,type,T1,23,23,23,100.0,100.0
+all,modular_rag,type,T2,7,7,7,100.0,100.0
+all,modular_rag,type,T4,5,5,5,100.0,100.0
+all,modular_rag,type,T5,37,5,5,13.513513513513514,13.513513513513514
+all,modular_rag,type,T6,22,3,3,13.636363636363637,13.636363636363637
+all,modular_rag,type,T7,6,6,6,100.0,100.0
+all,naive_rag,overall,all,100,79,0,79.0,0.0
+all,naive_rag,province,TP. Hồ Chí Minh,14,13,0,92.85714285714286,0.0
+all,naive_rag,province,Thành phố Cần Thơ,12,9,0,75.0,0.0
+all,naive_rag,province,Tỉnh An Giang,12,10,0,83.33333333333333,0.0
+all,naive_rag,province,Tỉnh Cà Mau,12,9,0,75.0,0.0
+all,naive_rag,province,Tỉnh Tây Ninh,12,8,0,66.66666666666667,0.0
+all,naive_rag,province,Tỉnh Vĩnh Long,14,11,0,78.57142857142857,0.0
+all,naive_rag,province,Tỉnh Đồng Nai,12,11,0,91.66666666666667,0.0
+all,naive_rag,province,Tỉnh Đồng Tháp,12,8,0,66.66666666666667,0.0
+all,naive_rag,type,T1,23,23,0,100.0,0.0
+all,naive_rag,type,T2,7,7,0,100.0,0.0
+all,naive_rag,type,T4,5,4,0,80.0,0.0
+all,naive_rag,type,T5,37,22,0,59.45945945945946,0.0
+all,naive_rag,type,T6,22,21,0,95.45454545454545,0.0
+all,naive_rag,type,T7,6,2,0,33.333333333333336,0.0
+all,rule_based,overall,all,100,49,49,49.0,49.0
+all,rule_based,province,TP. Hồ Chí Minh,14,9,9,64.28571428571429,64.28571428571429
+all,rule_based,province,Thành phố Cần Thơ,12,5,5,41.666666666666664,41.666666666666664
+all,rule_based,province,Tỉnh An Giang,12,6,6,50.0,50.0
+all,rule_based,province,Tỉnh Cà Mau,12,8,8,66.66666666666667,66.66666666666667
+all,rule_based,province,Tỉnh Tây Ninh,12,8,8,66.66666666666667,66.66666666666667
+all,rule_based,province,Tỉnh Vĩnh Long,14,2,2,14.285714285714286,14.285714285714286
+all,rule_based,province,Tỉnh Đồng Nai,12,7,7,58.333333333333336,58.333333333333336
+all,rule_based,province,Tỉnh Đồng Tháp,12,4,4,33.333333333333336,33.333333333333336
+all,rule_based,type,T1,23,23,23,100.0,100.0
+all,rule_based,type,T2,7,7,7,100.0,100.0
+all,rule_based,type,T4,5,5,5,100.0,100.0
+all,rule_based,type,T5,37,5,5,13.513513513513514,13.513513513513514
+all,rule_based,type,T6,22,3,3,13.636363636363637,13.636363636363637
+all,rule_based,type,T7,6,6,6,100.0,100.0
+challenge,all,overall,all,72,49,28,68.05555555555556,38.888888888888886
+challenge,all,province,TP. Hồ Chí Minh,12,10,6,83.33333333333333,50.0
+challenge,all,province,Thành phố Cần Thơ,6,3,2,50.0,33.333333333333336
+challenge,all,province,Tỉnh An Giang,6,4,2,66.66666666666667,33.333333333333336
+challenge,all,province,Tỉnh Cà Mau,12,11,8,91.66666666666667,66.66666666666667
+challenge,all,province,Tỉnh Tây Ninh,12,10,6,83.33333333333333,50.0
+challenge,all,province,Tỉnh Vĩnh Long,12,3,0,25.0,0.0
+challenge,all,province,Tỉnh Đồng Nai,6,4,2,66.66666666666667,33.333333333333336
+challenge,all,province,Tỉnh Đồng Tháp,6,4,2,66.66666666666667,33.333333333333336
+challenge,all,type,T2,21,21,14,100.0,66.66666666666667
+challenge,all,type,T4,15,14,10,93.33333333333333,66.66666666666667
+challenge,all,type,T5,30,12,4,40.0,13.333333333333334
+challenge,all,type,T6,6,2,0,33.333333333333336,0.0
+challenge,modular_rag,overall,all,24,14,14,58.333333333333336,58.333333333333336
+challenge,modular_rag,province,TP. Hồ Chí Minh,4,3,3,75.0,75.0
+challenge,modular_rag,province,Thành phố Cần Thơ,2,1,1,50.0,50.0
+challenge,modular_rag,province,Tỉnh An Giang,2,1,1,50.0,50.0
+challenge,modular_rag,province,Tỉnh Cà Mau,4,4,4,100.0,100.0
+challenge,modular_rag,province,Tỉnh Tây Ninh,4,3,3,75.0,75.0
+challenge,modular_rag,province,Tỉnh Vĩnh Long,4,0,0,0.0,0.0
+challenge,modular_rag,province,Tỉnh Đồng Nai,2,1,1,50.0,50.0
+challenge,modular_rag,province,Tỉnh Đồng Tháp,2,1,1,50.0,50.0
+challenge,modular_rag,type,T2,7,7,7,100.0,100.0
+challenge,modular_rag,type,T4,5,5,5,100.0,100.0
+challenge,modular_rag,type,T5,10,2,2,20.0,20.0
+challenge,modular_rag,type,T6,2,0,0,0.0,0.0
+challenge,naive_rag,overall,all,24,21,0,87.5,0.0
+challenge,naive_rag,province,TP. Hồ Chí Minh,4,4,0,100.0,0.0
+challenge,naive_rag,province,Thành phố Cần Thơ,2,1,0,50.0,0.0
+challenge,naive_rag,province,Tỉnh An Giang,2,2,0,100.0,0.0
+challenge,naive_rag,province,Tỉnh Cà Mau,4,3,0,75.0,0.0
+challenge,naive_rag,province,Tỉnh Tây Ninh,4,4,0,100.0,0.0
+challenge,naive_rag,province,Tỉnh Vĩnh Long,4,3,0,75.0,0.0
+challenge,naive_rag,province,Tỉnh Đồng Nai,2,2,0,100.0,0.0
+challenge,naive_rag,province,Tỉnh Đồng Tháp,2,2,0,100.0,0.0
+challenge,naive_rag,type,T2,7,7,0,100.0,0.0
+challenge,naive_rag,type,T4,5,4,0,80.0,0.0
+challenge,naive_rag,type,T5,10,8,0,80.0,0.0
+challenge,naive_rag,type,T6,2,2,0,100.0,0.0
+challenge,rule_based,overall,all,24,14,14,58.333333333333336,58.333333333333336
+challenge,rule_based,province,TP. Hồ Chí Minh,4,3,3,75.0,75.0
+challenge,rule_based,province,Thành phố Cần Thơ,2,1,1,50.0,50.0
+challenge,rule_based,province,Tỉnh An Giang,2,1,1,50.0,50.0
+challenge,rule_based,province,Tỉnh Cà Mau,4,4,4,100.0,100.0
+challenge,rule_based,province,Tỉnh Tây Ninh,4,3,3,75.0,75.0
+challenge,rule_based,province,Tỉnh Vĩnh Long,4,0,0,0.0,0.0
+challenge,rule_based,province,Tỉnh Đồng Nai,2,1,1,50.0,50.0
+challenge,rule_based,province,Tỉnh Đồng Tháp,2,1,1,50.0,50.0
+challenge,rule_based,type,T2,7,7,7,100.0,100.0
+challenge,rule_based,type,T4,5,5,5,100.0,100.0
+challenge,rule_based,type,T5,10,2,2,20.0,20.0
+challenge,rule_based,type,T6,2,0,0,0.0,0.0
+main,all,overall,all,228,128,70,56.14035087719298,30.70175438596491
+main,all,province,TP. Hồ Chí Minh,30,21,12,70.0,40.0
+main,all,province,Thành phố Cần Thơ,30,16,8,53.333333333333336,26.666666666666668
+main,all,province,Tỉnh An Giang,30,18,10,60.0,33.333333333333336
+main,all,province,Tỉnh Cà Mau,24,14,8,58.333333333333336,33.333333333333336
+main,all,province,Tỉnh Tây Ninh,24,14,10,58.333333333333336,41.666666666666664
+main,all,province,Tỉnh Vĩnh Long,30,12,4,40.0,13.333333333333334
+main,all,province,Tỉnh Đồng Nai,30,21,12,70.0,40.0
+main,all,province,Tỉnh Đồng Tháp,30,12,6,40.0,20.0
+main,all,type,T1,69,69,46,100.0,66.66666666666667
+main,all,type,T5,81,20,6,24.691358024691358,7.407407407407407
+main,all,type,T6,60,25,6,41.666666666666664,10.0
+main,all,type,T7,18,14,12,77.77777777777777,66.66666666666667
+main,modular_rag,overall,all,76,35,35,46.05263157894737,46.05263157894737
+main,modular_rag,province,TP. Hồ Chí Minh,10,6,6,60.0,60.0
+main,modular_rag,province,Thành phố Cần Thơ,10,4,4,40.0,40.0
+main,modular_rag,province,Tỉnh An Giang,10,5,5,50.0,50.0
+main,modular_rag,province,Tỉnh Cà Mau,8,4,4,50.0,50.0
+main,modular_rag,province,Tỉnh Tây Ninh,8,5,5,62.5,62.5
+main,modular_rag,province,Tỉnh Vĩnh Long,10,2,2,20.0,20.0
+main,modular_rag,province,Tỉnh Đồng Nai,10,6,6,60.0,60.0
+main,modular_rag,province,Tỉnh Đồng Tháp,10,3,3,30.0,30.0
+main,modular_rag,type,T1,23,23,23,100.0,100.0
+main,modular_rag,type,T5,27,3,3,11.11111111111111,11.11111111111111
+main,modular_rag,type,T6,20,3,3,15.0,15.0
+main,modular_rag,type,T7,6,6,6,100.0,100.0
+main,naive_rag,overall,all,76,58,0,76.3157894736842,0.0
+main,naive_rag,province,TP. Hồ Chí Minh,10,9,0,90.0,0.0
+main,naive_rag,province,Thành phố Cần Thơ,10,8,0,80.0,0.0
+main,naive_rag,province,Tỉnh An Giang,10,8,0,80.0,0.0
+main,naive_rag,province,Tỉnh Cà Mau,8,6,0,75.0,0.0
+main,naive_rag,province,Tỉnh Tây Ninh,8,4,0,50.0,0.0
+main,naive_rag,province,Tỉnh Vĩnh Long,10,8,0,80.0,0.0
+main,naive_rag,province,Tỉnh Đồng Nai,10,9,0,90.0,0.0
+main,naive_rag,province,Tỉnh Đồng Tháp,10,6,0,60.0,0.0
+main,naive_rag,type,T1,23,23,0,100.0,0.0
+main,naive_rag,type,T5,27,14,0,51.851851851851855,0.0
+main,naive_rag,type,T6,20,19,0,95.0,0.0
+main,naive_rag,type,T7,6,2,0,33.333333333333336,0.0
+main,rule_based,overall,all,76,35,35,46.05263157894737,46.05263157894737
+main,rule_based,province,TP. Hồ Chí Minh,10,6,6,60.0,60.0
+main,rule_based,province,Thành phố Cần Thơ,10,4,4,40.0,40.0
+main,rule_based,province,Tỉnh An Giang,10,5,5,50.0,50.0
+main,rule_based,province,Tỉnh Cà Mau,8,4,4,50.0,50.0
+main,rule_based,province,Tỉnh Tây Ninh,8,5,5,62.5,62.5
+main,rule_based,province,Tỉnh Vĩnh Long,10,2,2,20.0,20.0
+main,rule_based,province,Tỉnh Đồng Nai,10,6,6,60.0,60.0
+main,rule_based,province,Tỉnh Đồng Tháp,10,3,3,30.0,30.0
+main,rule_based,type,T1,23,23,23,100.0,100.0
+main,rule_based,type,T5,27,3,3,11.11111111111111,11.11111111111111
+main,rule_based,type,T6,20,3,3,15.0,15.0
+main,rule_based,type,T7,6,6,6,100.0,100.0

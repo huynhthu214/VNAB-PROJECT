@@ -89,3 +89,10 @@
 
 - **PASS** 150 dòng, 50 câu mỗi phương pháp. A–P khớp blank, Q–V và logic Overall hợp lệ. Phiếu có hỗ trợ AI, do Vi kiểm chứng và xác nhận. Overall theo phiếu Vi là Rule-based 48/50, Naive RAG 1/50, Modular RAG 48/50.
 - **FAIL** điều kiện question-only của lần chạy đã lưu, vì 49/50 câu mỗi phương pháp có cấp tỉnh từ nhãn. **NOT RUN** đối chiếu phiếu Thư, API, training và test VNAB. Chưa khóa cấu hình E3, còn chờ thống nhất rubric nguồn synthetic và Relation. [Báo cáo, bảng và biểu đồ](verification_2026-11-30/e3_review_report.md)
+
+### Hoàn tất nghiệm thu nghiên cứu và bàn giao nội bộ · 03/12/2026
+
+- E1, E2 và E3 formal V4 đã hoàn tất nghiệm thu và đóng băng. Báo cáo main và challenge riêng. Kết quả tổng hợp và các nguồn được phép dùng để tái tạo tám hình trong research/artifacts/final_report_figures/.
+- Demo: lint/build, health, danh mục và Rule-based đã kiểm qua API. Kiểm tra giao diện thủ công và RAG live chưa nghiệm thu. Tham khảo research/reports/task12/.
+- Data.zip có dump demo đã kiểm phục hồi. Gói chuyển qua kênh nội bộ khi phạm vi dữ liệu nguồn được xác nhận. Dump là kho ứng dụng. Snapshot nghiên cứu E3 V4 được quản lý riêng.
+- Notebook 05 lưu output và dùng đường dẫn tương đối trong repository. Checkpoint fine-tuned E1/E2 chưa tìm thấy trong phạm vi kiểm kê local.

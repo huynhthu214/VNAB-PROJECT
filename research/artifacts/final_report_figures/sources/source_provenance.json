@@ -1,0 +1,68 @@
+[
+  {
+    "artifact": "sources/e1/training_history/full_official/training_log.csv",
+    "origin": "E1 FULL official / training_history/full_official/training_log.csv",
+    "sha256": "22d63c875091d760d73c95778688e1e66835f0a02ca63fca1381a451963c7486",
+    "representation": "Exact"
+  },
+  {
+    "artifact": "sources/e1/training_history/full_official/dev_history.json",
+    "origin": "E1 FULL official / training_history/full_official/dev_history.json",
+    "sha256": "3290ab2b31774d794fc4a7c11e901bb812e61f9b82964a9feb466e5b4fe53668",
+    "representation": "Exact"
+  },
+  {
+    "artifact": "sources/e1/configs/full_official/selection_manifest.json",
+    "origin": "E1 FULL official / configs/full_official/selection_manifest.json",
+    "sha256": "09ec2723a675713c314ffac4aba33ccf60f72ed99b414da93a4c4a8cede365e8",
+    "representation": "Projection: best_epoch"
+  },
+  {
+    "artifact": "sources/e1/metrics/full_official/dev_comparison.csv",
+    "origin": "E1 FULL official / metrics/full_official/dev_comparison.csv",
+    "sha256": "e8cf69edef3b587a460a8a500097929d593b0eb0adce5f2fe3f7025d47433f54",
+    "representation": "Exact"
+  },
+  {
+    "artifact": "sources/e1/metrics/full_official/test_comparison.csv",
+    "origin": "E1 FULL official / metrics/full_official/test_comparison.csv",
+    "sha256": "19a3b400164d10357d6185fbd76b6e69679ee700ebe528f37b4b507d21873792",
+    "representation": "Exact"
+  },
+  {
+    "artifact": "sources/e2/overall.csv",
+    "origin": "E2_formal_results_v1_for_Thu.zip :: overall.csv",
+    "sha256": "fc86772bca25d0ace99cfa7537b942838a6f13882fde2263c37b0784c29e5d54",
+    "representation": "Exact archive member"
+  },
+  {
+    "artifact": "sources/e3/scores.csv",
+    "origin": "E3_formal_report_artifacts_v4.zip :: scores.csv",
+    "sha256": "cf20fc5dda59de587beae4b6c888bee5dd82fb865dea995afd4de6155def6f62",
+    "representation": "Exact archive member"
+  },
+  {
+    "artifact": "sources/e3/criteria.csv",
+    "origin": "E3_formal_report_artifacts_v4.zip :: criteria.csv",
+    "sha256": "8923375817329d5b40ce396c67d9d95c5a592815b209faa79d3360004bad5c03",
+    "representation": "Exact archive member"
+  },
+  {
+    "artifact": "sources/vnab/dataset_type_statistics.csv",
+    "origin": "VNAB report aggregate / dataset_type_statistics.csv",
+    "sha256": "699a705a51c49dc686d53a151e853e8f34fc9480c7c68170404eca69a18b5127",
+    "representation": "Exact"
+  },
+  {
+    "artifact": "sources/vnab/test_statistics.json",
+    "origin": "VNAB locked aggregate / test_statistics.json",
+    "sha256": "9d8640d31d6072c5a736784cc883261f5f271777c63401379d08f0f53acfdceb",
+    "representation": "Projection: main.qa, challenge.qa"
+  },
+  {
+    "artifact": "sources/e3/dev_by_method.csv",
+    "origin": "E3 dev consensus / E3_dev_by_method.csv",
+    "sha256": "8847d0355da7d2cffbb660c10fb775f1161caf72200c998f442f3339937a920a",
+    "representation": "Exact"
+  }
+]
