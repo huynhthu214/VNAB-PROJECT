@@ -1,4 +1,3 @@
-// Chạy: node checkResult.js questions_t1_hcm_full.json result_cohere_advanced_rag.json
 const fs = require("fs");
 const [qf, rf] = process.argv.slice(2);
 const qs = JSON.parse(fs.readFileSync(qf, "utf8"));

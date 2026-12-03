@@ -1,25 +1,3 @@
-// scripts/aggregateProvinces.js
-// Gộp kết quả runBatchTest.js của nhiều tỉnh -> accuracy theo tỉnh x model x nhóm câu hỏi.
-//
-// Cách dùng (chạy ở thư mục gốc backend):
-//   node scripts/aggregateProvinces.js                      # mọi provider
-//   node scripts/aggregateProvinces.js --provider cohere    # chỉ 1 provider
-//   node scripts/aggregateProvinces.js --root data/batch_results/official_batch
-//
-// Đọc mọi file results_<provider>_<model>_<timestamp>.xlsx nằm trong thư mục MÃ TỈNH (HCM, AG, CM, ...).
-// Tỉnh được nhận diện bằng TÊN THƯ MỤC, KHÔNG dùng province_id (id khác nhau giữa 2 máy).
-// Thư mục/file khác (province_4, _old, file lẻ ở official_batch, _temp_, timing_summary) bị bỏ qua.
-// Không có --provider thì chỉ lấy gemini và cohere.
-// Nếu cùng (tỉnh, provider, model) có nhiều lượt chạy -> chỉ lấy lượt MỚI NHẤT.
-// Lưu ý: "pass" ở đây là chấm TỰ ĐỘNG (must_contain / must_not_contain...) từ runBatchTest.js,
-// chưa thay thế bước chấm tay 5 nhãn. Dòng API_ERROR (pass = null) bị loại khỏi mẫu số.
-//
-// TOKEN: nếu file results_* có cột input_tokens / output_tokens (runBatchTest.js bản mới) thì mỗi
-// bảng có thêm: llm_call_cau (số câu có gọi LLM), avg_input_tokens / avg_output_tokens (TB trên các
-// câu CÓ gọi LLM), tong_input_tokens, tong_output_tokens, tong_token, token_moi_cau_dung
-// (tổng token / số câu đúng — chi phí token cho 1 câu trả lời đúng).
-// File results cũ (chưa có cột token) -> các cột token để trống/0, không lỗi.
-
 const fs = require("fs");
 const path = require("path");
 const XLSX = require("xlsx");
@@ -59,7 +37,7 @@ const files = walk(ROOT)
     ts: x.m[3],
     code: path.relative(ROOT, x.p).split(path.sep)[0],
   }))
-  .filter((x) => /^[A-Z]{2,3}$/.test(x.code)) // chỉ thư mục mã tỉnh
+  .filter((x) => /^[A-Z]{2,3}$/.test(x.code))
   .filter((x) =>
     PROVIDER_FILTER
       ? x.provider === PROVIDER_FILTER.toLowerCase()
@@ -72,7 +50,7 @@ if (files.length === 0) {
 }
 
 // Đọc từng file; tỉnh = mã thư mục
-const runs = new Map(); // key: province|provider|model -> {ts, rows, file}
+const runs = new Map();
 for (const f of files) {
   const wb = XLSX.readFile(f.p);
   const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
@@ -98,7 +76,7 @@ function stat(rows) {
   const times = rows
     .map((r) => Number(r.response_time_ms))
     .filter(Number.isFinite);
-  // token: chỉ tính các câu CÓ gọi LLM (token != null); câu structured/lỗi không kéo trung bình xuống 0
+  // token: chỉ tính các câu có gọi LLM (token != null);
   const llm = rows.filter(
     (r) => toNum(r.input_tokens) !== null || toNum(r.output_tokens) !== null,
   );
@@ -159,7 +137,6 @@ for (const r of sorted) {
   }
 }
 
-// Bảng gộp các tỉnh khác (loại HCM) theo provider x model, để so với TP.HCM
 const nOther = new Set(
   sorted.filter((r) => r.code !== "HCM").map((r) => r.code),
 ).size;
@@ -185,7 +162,7 @@ for (const provider of providers)
         });
     }
 
-// Kiểm tra: cùng tỉnh, mọi provider x model phải có cùng số câu (cùng bộ test_gemini)
+// Kiểm tra: cùng tỉnh, mọi provider x model phải có cùng số câu
 const sizeByCode = new Map();
 for (const r of sorted) {
   const set =

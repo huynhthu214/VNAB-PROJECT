@@ -10,11 +10,6 @@ import {
 import { STORE_KEY, loadUi, saveUi } from "../storage.js";
 import { Icon, SealMark, ProvinceChips } from "./shared.jsx";
 
-/* =========================================================
-   LOGIC HỎI ĐÁP — giữ nguyên từ App.jsx cũ.
-   Khác biệt duy nhất: tỉnh đang chọn nay do App quản lý (props
-   province / onProvince) để dùng chung với các tab khác.
-   ========================================================= */
 function useLiveApi(provinceCode) {
   return Boolean(provinceByCode(provinceCode)?.apiCode);
 }
@@ -57,8 +52,10 @@ function formatAnswerText(text) {
 }
 
 function isSyntheticSource(src) {
-  return /^internal:/i.test(src.source_url || "") ||
-    /tổng hợp tự động|synthetic/i.test(src.title || "");
+  return (
+    /^internal:/i.test(src.source_url || "") ||
+    /tổng hợp tự động|synthetic/i.test(src.title || "")
+  );
 }
 
 function normalize(s) {
@@ -497,7 +494,8 @@ export default function ChatTab({
         });
         // 400/429/503 vẫn trả JSON chuẩn {success:false, error_code, message}
         response = await r.json().catch((error) => {
-          if (error.name === "AbortError" || error.name === "TimeoutError") throw error;
+          if (error.name === "AbortError" || error.name === "TimeoutError")
+            throw error;
           return {
             success: false,
             data: null,
@@ -508,7 +506,9 @@ export default function ChatTab({
       } catch (error) {
         response = {
           success: false,
-          error_code: ["TimeoutError", "AbortError"].includes(error.name) ? "TIMEOUT" : "CONNECTION_ERROR",
+          error_code: ["TimeoutError", "AbortError"].includes(error.name)
+            ? "TIMEOUT"
+            : "CONNECTION_ERROR",
         };
       }
     } else {
@@ -533,7 +533,10 @@ export default function ChatTab({
         rewritten: d.rewritten_question || null,
         elapsedMs: Math.round(browserNow() - startedAt),
       };
-    } else if (response.success === false && response.error_code !== "NO_ANSWER_FOUND") {
+    } else if (
+      response.success === false &&
+      response.error_code !== "NO_ANSWER_FOUND"
+    ) {
       botMsg = {
         role: "bot",
         kind: "no-answer",
@@ -853,13 +856,17 @@ export default function ChatTab({
                               </span>
                               {m.sources.map((src, si) => {
                                 const synthetic = isSyntheticSource(src);
-                                const title = src.title || src.doc_code || "Nguồn chưa có tên";
-                                const section = src.section ? `, ${src.section}` : "";
+                                const title =
+                                  src.title ||
+                                  src.doc_code ||
+                                  "Nguồn chưa có tên";
+                                const section = src.section
+                                  ? `, ${src.section}`
+                                  : "";
                                 const label = `${synthetic ? "Dữ liệu tổng hợp nội bộ · " : ""}${title}${section}`;
                                 const icon = <Icon name="file" size={13} />;
-                                return !synthetic && /^https?:\/\//.test(
-                                  src.source_url || "",
-                                ) ? (
+                                return !synthetic &&
+                                  /^https?:\/\//.test(src.source_url || "") ? (
                                   <a
                                     key={si}
                                     className="source-chip link"
@@ -915,7 +922,10 @@ export default function ChatTab({
                             <summary>Chi tiết kỹ thuật</summary>
                             <dl className="tech-grid">
                               {Number.isFinite(m.elapsedMs) && (
-                                <><dt>Thời gian tại trình duyệt</dt><dd>{m.elapsedMs} ms</dd></>
+                                <>
+                                  <dt>Thời gian tại trình duyệt</dt>
+                                  <dd>{m.elapsedMs} ms</dd>
+                                </>
                               )}
                               <dt>answer_type</dt>
                               <dd>{m.answerType}</dd>
@@ -979,7 +989,11 @@ export default function ChatTab({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
                     e.preventDefault();
                     sendChat();
                   }

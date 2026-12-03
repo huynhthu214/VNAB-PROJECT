@@ -10,10 +10,6 @@ import LookupTab from "./components/LookupTab.jsx";
 import ExploreTab from "./components/ExploreTab.jsx";
 import AboutTab from "./components/AboutTab.jsx";
 
-/* =========================================================
-   KHUNG ỨNG DỤNG: điều hướng tab (đồng bộ với #/đường-dẫn),
-   tỉnh đang chọn dùng chung cho mọi tab.
-   ========================================================= */
 const TABS = [
   { id: "overview", slug: "tong-quan", label: "Tổng quan", icon: "map" },
   { id: "chat", slug: "hoi-dap", label: "Hỏi đáp", icon: "ask" },
@@ -43,7 +39,6 @@ function PageFooter({ go }) {
           className="link-btn"
           onClick={() => {
             go("about");
-            // sau khi trang Giới thiệu hiện ra thì cuộn tới danh sách văn bản
             setTimeout(
               () =>
                 document
@@ -70,7 +65,7 @@ export default function App() {
   });
   const [lookupAll, setLookupAll] = useState(false);
   const [lookupQuery, setLookupQuery] = useState("");
-  const [prefill, setPrefill] = useState(null); // { text, nonce } cho tab Hỏi đáp
+  const [prefill, setPrefill] = useState(null);
 
   const dir = useDirectory();
   const stats = useMemo(

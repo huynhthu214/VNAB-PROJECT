@@ -1,10 +1,3 @@
-// scripts/test4.js
-// Gọi trực tiếp 4 câu từng bị lỗi rewrite (đổi cấp phường/xã -> cấp tỉnh),
-// KHÔNG qua runBatchTest.js/Excel, để kiểm tra nhanh sau khi sửa prompt
-// trong qa.controller.js. In luôn rewritten_question để so sánh trước/sau.
-//
-// Cách dùng: node scripts/test4.js
-
 const axios = require("axios");
 
 const API_BASE_URL = "http://localhost:3000/api/v1";

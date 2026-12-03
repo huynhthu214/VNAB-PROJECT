@@ -1,4 +1,3 @@
-// scripts/fillLegalBasis.js
 require("dotenv").config({ path: require("path").join(__dirname, "../.env") });
 const fs = require("fs");
 const pool = require("../src/config/db");
@@ -34,7 +33,6 @@ const norm = (s) => {
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function parseClauses(text) {
-  // Trả về mảng { article, clause, body }. Dòng không bắt đầu bằng "N. " hoặc "Điều N." được nối vào khoản hiện tại.
   const out = [];
   let article = null;
   let cur = null;
@@ -83,7 +81,6 @@ function findUnchangedClause(clauses, key) {
   );
   return clauses.find((c) => re.test(c.body)) || null;
 }
-// Tên tỉnh trong DB sang cách NQ 202 viết: "TP. Hồ Chí Minh" -> "thành phố hồ chí minh"
 const provinceKey = (name) => norm(name).replace(/^tp\.?\s+/, "thành phố ");
 
 async function runProvince(clauses) {

@@ -11,27 +11,8 @@ import {
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 
-/* =========================================================
-   DỮ LIỆU CHO CÁC TAB TRA CỨU / KHÁM PHÁ / PHÁP LÝ
-   Chat vẫn gọi POST /qa/ask như cũ (xem ChatTab.jsx).
-
-   Mặc định đọc dữ liệu thật từ backend. Chỉ khi đặt VITE_LOOKUP_API=false
-   (dùng khi phát triển giao diện không có backend) mới dùng dữ liệu mẫu.
-   Khi backend lỗi, giao diện báo lỗi kèm nút thử lại, KHÔNG tự chèn dữ liệu mẫu.
-
-   GET {API}/units?province_code=HCM
-     → { success: true, data: { units: [
-         { new_unit_name, new_unit_type,
-           old_units: [{ id, name, type, parent_name, province_old, merge_type }],
-           headquarters_address, decision_number, decision_date, source_url }
-       ] } }
-
-   GET {API}/legal-documents
-     → { success: true, data: [{ doc_code, title, issue_date, source_url }] }
-   ========================================================= */
 const LOOKUP_API = import.meta.env.VITE_LOOKUP_API !== "false";
 
-// DB lưu loại đơn vị dạng mã (phuong, xa, thi_tran...) -> nhãn hiển thị
 const KIND = {
   phuong: "Phường",
   xa: "Xã",
@@ -60,8 +41,10 @@ function normalizeApiUnit(u, provinceCode, i) {
       const name = o.name || o.old_unit_name || "";
       const parent = o.parent_name || o.old_parent || "";
       return {
-        // khóa nhận diện đơn vị cũ: một đơn vị cũ bị chia vẫn chỉ tính 1 lần
-        key: o.id != null ? `id:${o.id}` : `${fold(name)}|${fold(parent)}|${fold(o.province_old || provinceCode)}`,
+        key:
+          o.id != null
+            ? `id:${o.id}`
+            : `${fold(name)}|${fold(parent)}|${fold(o.province_old || provinceCode)}`,
         name,
         type: kindLabel(o.type, name),
         parent,
@@ -77,8 +60,6 @@ function normalizeApiUnit(u, provinceCode, i) {
   };
 }
 
-// Văn bản pháp lý thật có số hiệu dạng 1663/NQ-UBTVQH15 hoặc 202/2025/QH15.
-// Loại các bản ghi tổng hợp tự động (dùng nội bộ cho RAG) nếu backend lỡ trả về.
 function isRealDoc(d) {
   const code = String(d?.doc_code || "").trim();
   return (
@@ -87,7 +68,6 @@ function isRealDoc(d) {
   );
 }
 
-// "…cấp xã của tỉnh Đồng Tháp năm 2025" → "tỉnh Đồng Tháp"
 function docScope(title) {
   const m = String(title || "").match(
     /(?:của|tại)\s+((?:tỉnh|thành phố|TP\.?)\s+[^,;()]+?)(?:\s+năm\s+\d{4})?\s*$/i,
@@ -98,7 +78,9 @@ function docScope(title) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(path) {
-  const r = await fetch(`${API_BASE_URL}${path}`, { signal: AbortSignal.timeout(5_000) });
+  const r = await fetch(`${API_BASE_URL}${path}`, {
+    signal: AbortSignal.timeout(5_000),
+  });
   const body = await r.json();
   if (!body || body.success !== true) throw new Error("bad response");
   return body.data;
@@ -114,7 +96,6 @@ async function getJsonRetry(path, tries = 2) {
   }
 }
 
-/* Căn cứ pháp lý chính của từng tỉnh: văn bản được dẫn nhiều nhất trong dữ liệu */
 export function buildBasis(units) {
   const tally = {};
   for (const u of units) {
@@ -180,9 +161,7 @@ async function loadDirectory() {
         scope: docScope(x.title),
       }));
     }
-  } catch {
-    /* không đọc được danh sách văn bản: để trống, không dùng dữ liệu mẫu */
-  }
+  } catch {}
   return {
     units,
     docs,
@@ -191,8 +170,6 @@ async function loadDirectory() {
     basis: buildBasis(units),
   };
 }
-
-/* Hook dùng một lần ở App, truyền xuống các tab */
 export function useDirectory() {
   const [tick, setTick] = useState(0);
   const [state, setState] = useState({
@@ -231,9 +208,6 @@ export function useDirectory() {
   return { ...state, reload };
 }
 
-/* Số liệu tổng hợp cho trang Tổng quan.
-   Đơn vị cũ đếm theo đơn vị riêng biệt: đơn vị cũ bị chia cho nhiều đơn vị
-   mới (nhãn "Một phần") chỉ tính một lần. */
 export function buildStats(units, docs) {
   const perProvince = {};
   const oldSeen = {};
@@ -247,7 +221,9 @@ export function buildStats(units, docs) {
     if (!s) continue;
     s.newUnits += 1;
     for (const o of u.oldUnits) {
-      const key = o.key || `${fold(o.name)}|${fold(o.parent)}|${fold(o.provinceOld || u.province)}`;
+      const key =
+        o.key ||
+        `${fold(o.name)}|${fold(o.parent)}|${fold(o.provinceOld || u.province)}`;
       oldSeen[u.province].add(key);
       allOld.add(key);
     }
@@ -260,8 +236,10 @@ export function buildStats(units, docs) {
     (n, p) => n + p.merged.split(",").length,
     0,
   );
-  const newUnits = Object.values(perProvince).reduce((n, s) => n + s.newUnits, 0);
-  // văn bản căn cứ: nghị quyết cả nước + các nghị quyết đã nạp, không đếm trùng
+  const newUnits = Object.values(perProvince).reduce(
+    (n, s) => n + s.newUnits,
+    0,
+  );
   const docCodes = new Set([NATIONAL_BASIS.code, ...docs.map((d) => d.code)]);
   return {
     provinces: PROVINCES.length,

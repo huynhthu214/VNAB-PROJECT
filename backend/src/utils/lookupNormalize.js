@@ -1,7 +1,3 @@
-// Chuẩn hóa câu hỏi KHÔNG DẤU để tra bảng (sửa T7 cho Model 1 / Model 4).
-// Chỉ tác động khi câu hỏi hoàn toàn không có ký tự có dấu tiếng Việt -> không đụng các nhóm câu khác.
-// Cách làm: tìm tên đơn vị cũ (và quận/huyện cha) trong câu đã bỏ dấu, rồi NỐI tên chuẩn có dấu vào cuối câu,
-// để tryOldUnitMatch (ILIKE theo tên có dấu) khớp được mà không phải sửa logic của nó.
 const stripVi = (s) =>
   String(s || "")
     .normalize("NFD")
@@ -42,7 +38,7 @@ async function loadNames(pool) {
 }
 
 async function canonicalizeQuestion(pool, question) {
-  if (hasDiacritics(question)) return question; // câu có dấu: giữ nguyên
+  if (hasDiacritics(question)) return question;
   const q = tokens(question);
   const names = await loadNames(pool);
   // 1) khớp đầy đủ "phuong tan quy" (ranh giới từ, nên "phuong 1" không khớp "phuong 10")
@@ -59,7 +55,7 @@ async function canonicalizeQuestion(pool, question) {
   if (hits.length === 0) return question;
   const best = Math.max(...hits.map((h) => h.full.length));
   const top = hits.filter((h) => h.full.length === best);
-  const extra = new Set(top.map((h) => h.name)); // tên chuẩn có dấu
+  const extra = new Set(top.map((h) => h.name));
   for (const h of top)
     if (h.parentTok && q.includes(" " + h.parentTok + " ")) extra.add(h.parent);
   return `${question} ${[...extra].join(" ")}`;

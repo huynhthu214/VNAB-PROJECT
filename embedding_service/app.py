@@ -11,7 +11,6 @@ def embed(payload: dict):
     vector = model.encode(text).tolist()
     return {"embedding": vector}
 
-# ============ CHÈN MỚI TẠI ĐÂY ============
 @app.post("/rerank")
 def rerank(payload: dict):
     query = payload["query"]

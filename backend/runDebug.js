@@ -1,5 +1,3 @@
-// Chạy: node runDebug.js questions_t1_hcm.json cohere advanced_rag
-// Gửi từng câu vào backend đang chạy, in tóm tắt. Log prompt do SERVER ghi (DEBUG_PROMPT_LOG=1).
 const fs = require("fs");
 const axios = require("axios");
 
@@ -10,7 +8,7 @@ const [
   tag,
 ] = process.argv.slice(2);
 const BASE = process.env.API_BASE || "http://localhost:3000/api/v1";
-const DELAY_MS = 4500; // giống runBatchTest.js, tránh rate limit
+const DELAY_MS = 4500;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
@@ -28,7 +26,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       try {
         res = await post();
       } catch (e1) {
-        // lỗi (thường là rate limit): chờ 20s, thử lại đúng 1 lần, giống runBatchTest.js
         console.log(
           `   lỗi: ${e1.response?.data?.message || e1.message} -> chờ 20s thử lại`,
         );
@@ -64,7 +61,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const f = `result_${tag || provider + "_" + model}.json`;
   fs.writeFileSync(f, JSON.stringify(out, null, 2), "utf8");
   console.log("Đã ghi", f);
-  // Tóm tắt theo từng câu hỏi: bao nhiêu lần trả lời / từ chối / lỗi
   const sum = {};
   for (const r of out) {
     const k = r.question.slice(0, 60);

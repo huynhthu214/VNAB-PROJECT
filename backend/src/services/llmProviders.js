@@ -45,16 +45,24 @@ function isMonthlyQuotaError(err) {
   return /calls\s*\/\s*month/i.test(msg);
 }
 
-async function callGemini(systemPrompt, question, attempt = 0, retryWaitMsSoFar = 0) {
+async function callGemini(
+  systemPrompt,
+  question,
+  attempt = 0,
+  retryWaitMsSoFar = 0,
+) {
   const model = genAI.getGenerativeModel({
     model: "gemini-3.5-flash-lite",
     systemInstruction: systemPrompt,
     generationConfig: {
-      thinkingConfig: { thinkingLevel: "medium" }, // suy luận vừa phải, tiết kiệm token/thời gian
+      thinkingConfig: { thinkingLevel: "medium" },
     },
   });
   const ticket = telemetry.begin(attempt, retryWaitMsSoFar);
-  let usage, version, error, succeeded = false;
+  let usage,
+    version,
+    error,
+    succeeded = false;
   try {
     const result = await model.generateContent(question);
     usage = result.response.usageMetadata;
@@ -109,12 +117,6 @@ function getRetryAfterMs(err) {
 const MAX_LLM_RETRIES = 2;
 const BASE_BACKOFF_MS = 5000;
 
-// 1 request HTTP không được tự ý "treo" quá lâu bên trong để chờ retry.
-// Nếu provider (Gemini/Cohere) báo phải chờ hơn mức này, KHÔNG tự sleep()
-// trong lúc đang xử lý request của client. Báo lỗi NGAY với đúng retryAfterMs
-// thật, để tầng gọi (vd runBatchTest.js, đã có logic chờ đúng retry_after_ms)
-// tự quyết định có chờ hay không — việc chờ dài nên xảy ra ở nơi có thể
-// log/theo dõi/hủy được, không phải chôn trong 1 request/response.
 const MAX_SERVER_SIDE_WAIT_MS = 30000;
 
 async function callLLM(
@@ -133,7 +135,6 @@ async function callLLM(
     if (isRateLimitError(err)) {
       const retryAfterMs = getRetryAfterMs(err);
 
-      // Chờ thật quá dài -> báo lỗi ngay, không tự sleep bên trong request
       if (retryAfterMs && retryAfterMs > MAX_SERVER_SIDE_WAIT_MS) {
         throw new RateLimitError(
           `Vượt giới hạn tần suất: ${providerName} (server yêu cầu chờ ${Math.round(retryAfterMs / 1000)}s — dài hơn mức server tự chờ ${MAX_SERVER_SIDE_WAIT_MS / 1000}s, trả lỗi ngay để tầng gọi tự xử lý)`,
@@ -157,17 +158,25 @@ async function callLLM(
         retryAfterMs,
       );
     }
-    // V4 E3-only: retry explicit Gemini 503, sharing the existing 429 retry cap.
-    // No additional HTTP retries, no retry for other 5xx or unknown transport failures.
-    if (providerName === "gemini" && process.env.E3_TELEMETRY_CONFIG &&
-        (err.status ?? err.response?.status) === 503) {
+    if (
+      providerName === "gemini" &&
+      process.env.E3_TELEMETRY_CONFIG &&
+      (err.status ?? err.response?.status) === 503
+    ) {
       const hint = getRetryAfterMs(err);
       if (attempt < MAX_LLM_RETRIES && !(hint > MAX_SERVER_SIDE_WAIT_MS)) {
-        const waitMs = Math.max(BASE_BACKOFF_MS * Math.pow(2, attempt),
-          Number.isFinite(hint) && hint >= 0 ? hint : 0);
+        const waitMs = Math.max(
+          BASE_BACKOFF_MS * Math.pow(2, attempt),
+          Number.isFinite(hint) && hint >= 0 ? hint : 0,
+        );
         await new Promise((r) => setTimeout(r, waitMs));
-        return callLLM(providerName, systemPrompt, question,
-          attempt + 1, retryWaitMsSoFar + waitMs);
+        return callLLM(
+          providerName,
+          systemPrompt,
+          question,
+          attempt + 1,
+          retryWaitMsSoFar + waitMs,
+        );
       }
       throw new ServiceUnavailableError(
         `Không kết nối được LLM provider: ${providerName}`,

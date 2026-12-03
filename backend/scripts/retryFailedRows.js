@@ -1,18 +1,3 @@
-// scripts/retryFailedRows.js
-// Chạy lại CHỈ những câu bị lỗi hạ tầng (success=false: RATE_LIMITED,
-// SERVICE_UNAVAILABLE, API_ERROR...) trong 1 file kết quả .xlsx đã chạy,
-// rồi merge kết quả mới vào đúng vị trí trong file — không cần chạy lại
-// toàn bộ batch, tiết kiệm quota và thời gian.
-//
-// Tự động đọc model/llm_provider của từng câu NGAY TỪ chính file kết quả
-// (cột "model", "llm_provider"), nên dùng được cho bất kỳ model nào
-// (rule_based/naive_rag/advanced_rag/modular_rag) mà không cần khai báo.
-//
-// Cách dùng:
-//   node scripts/retryFailedRows.js đường_dẫn_file_ket_qua.xlsx
-//
-// Ghi ra file mới có hậu tố "_fixed.xlsx", KHÔNG sửa file gốc.
-
 const path = require("path");
 const axios = require("axios");
 const XLSX = require("xlsx");
@@ -21,15 +6,13 @@ const API_BASE_URL = "http://localhost:3000/api/v1";
 const provinceId = row.province_id || Number(process.env.PROVINCE_ID || 1);
 const apiResult = await callAskApi(row.question, model, provider, provinceId);
 const MAX_RETRIES = 3;
-const DELAY_BETWEEN_CALLS_MS = 4500; // giãn cách giữa các lần gọi, an toàn RPM
+const DELAY_BETWEEN_CALLS_MS = 4500;
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-// ============ evaluateAnswer — COPY ĐỒNG BỘ với runBatchTest.js đã sửa ============
-// (T6_count đếm số đơn vị thay vì tìm literal digit; regex tách "và" không
-// dùng \b vì \b của JS không nhận biết đúng ranh giới ký tự có dấu)
+// ============ evaluateAnswer ============
 function normalizeAnswerText(s) {
   if (!s) return s;
   return s.replace(/[\u00a0\u202f\u2009\u2007\u2002\u2003]/g, " ");
@@ -107,7 +90,7 @@ function evaluateAnswer(q, result) {
   return { pass: true, reason: "PASS" };
 }
 
-// ============ Gọi API 1 câu (có retry giống runBatchTest.js) ============
+// ============ Gọi API 1 câu ============
 async function callAskApi(question, model, provider, provinceId, attempt = 0) {
   const startTime = Date.now();
   try {

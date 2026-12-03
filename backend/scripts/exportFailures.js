@@ -1,11 +1,3 @@
-// scripts/exportFailures.js
-// Xuất danh sách các câu SAI (chấm tự động) để gửi cho backend điều chỉnh.
-//   node scripts/exportFailures.js --provider cohere --province 1
-//   node scripts/exportFailures.js --provider cohere --province 1 --out docs/experiments/hcm_v2/failures_hcm_v2.xlsx
-// Đọc lượt chạy MỚI NHẤT của mỗi model trong data/batch_results/official_batch (đổi bằng --root).
-// Ghi 2 sheet: "Summary" (model x nhóm x lý do) và "Failures" (từng câu sai, kèm nhóm nguyên nhân gợi ý).
-// Lưu ý: đây là chấm tự động (so chuỗi), cần đối chiếu với chấm tay trước khi kết luận lỗi hệ thống.
-
 const fs = require("fs");
 const path = require("path");
 const XLSX = require("xlsx");

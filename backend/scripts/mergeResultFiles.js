@@ -1,11 +1,3 @@
-// scripts/mergeResultFiles.js
-// Gộp nhiều file kết quả .xlsx (cùng model/provider, khác khoảng câu hỏi —
-// VD advanced_rag chạy ngày 1 (câu 1-100) và ngày 2 (câu 101-161)
-// do giới hạn quota của provider) thành 1 file đầy đủ. Sắp xếp lại theo test_id để khớp
-// Cách dùng:
-//   node scripts/mergeResultFiles.js file_ngay1.xlsx file_ngay2.xlsx [...] output.xlsx
-// (file cuối cùng trong danh sách là tên file output)
-
 const XLSX = require("xlsx");
 
 const args = process.argv.slice(2);
@@ -36,7 +28,6 @@ for (const p of inputPaths) {
   }
 }
 
-// Sắp xếp theo id gốc (cột "id" là số thứ tự trong test_matrix_TPHCM.xlsx)
 const rows = [...merged.values()].sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
 
 console.log(`\nTổng sau khi gộp (đã loại trùng): ${rows.length} dòng`);

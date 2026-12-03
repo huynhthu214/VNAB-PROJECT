@@ -8,7 +8,7 @@ function chunkByArticle(text, maxWords = 400) {
 
   const chunks = [];
   for (const part of parts) {
-    // Trích nhãn "Điều N" từ TOÀN BỘ điều, trước khi cắt nhỏ -> mọi mảnh con đều giữ được nhãn
+    // Trích nhãn "Điều N" từ toàn bộ điều, trước khi cắt nhỏ -> mọi mảnh con đều giữ được nhãn
     const dieuMatch = part.match(/^Điều\s+(\d+)\./);
     const dieuLabel = dieuMatch ? `Điều ${dieuMatch[1]}` : null; // null = đoạn mở đầu trước Điều 1 (căn cứ pháp lý...)
 
@@ -18,7 +18,7 @@ function chunkByArticle(text, maxWords = 400) {
     } else {
       for (let i = 0; i < words.length; i += maxWords - 50) {
         const sliceText = words.slice(i, i + maxWords).join(" ");
-        chunks.push({ content: sliceText, section_label: dieuLabel }); // ← gắn nhãn cho TẤT CẢ mảnh con, kể cả mảnh giữa/cuối
+        chunks.push({ content: sliceText, section_label: dieuLabel });
         if (i + maxWords >= words.length) break;
       }
     }

@@ -1,10 +1,3 @@
-# regrade_t8_ambiguous.py — CHỈ ĐỌC. Chấm lại nhóm T8_ambiguous (tên đơn vị trùng ở nhiều nơi).
-# Vì sao: must_contain của nhóm này chỉ là chữ "quận", nên (a) sai với các tỉnh dùng "huyện", "thị xã",
-# (b) không kiểm tra được việc hệ thống có thật sự hỏi lại hay liệt kê đủ các đơn vị trùng tên.
-# Quy tắc ĐÚNG: câu trả lời (1) hỏi lại / yêu cầu cung cấp thêm quận-huyện, HOẶC (2) nêu từ 2 nơi khác nhau trở lên
-# kèm đơn vị mới của từng nơi. SAI: khẳng định một đơn vị duy nhất, hoặc không trả lời (no_answer).
-# Chạy từ thư mục backend:
-#   python scripts/regrade_t8_ambiguous.py "data/results/official_588/*/results_*.xlsx" [file_ra.xlsx]
 import glob, os, re, sys, unicodedata
 import pandas as pd
 

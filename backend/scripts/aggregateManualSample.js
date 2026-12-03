@@ -1,21 +1,3 @@
-// scripts/aggregateManualSample.js
-// Tổng hợp kết quả CHẤM TAY MẪU PHÂN TẦNG (file do buildGradingSample.js tạo).
-//
-// Cách dùng (thư mục gốc backend), sau khi cả 2 người đã chấm xong:
-//   node scripts/aggregateManualSample.js
-//   node scripts/aggregateManualSample.js --dir data/batch_results/cham_tay_mau
-//
-// Đọc: <dir>/cham_tay_<Người>.xlsx (mọi file) + <dir>/manifest_mau.json
-// Ghi: <dir>/ket_qua_cham_tay_mau.xlsx
-//
-// Quy ước nhãn (giống aggregateManual.js cũ):
-//   "Lỗi hạ tầng" bị LOẠI khỏi mẫu số; "No_answer hợp lệ" tính là ĐÚNG.
-//   accuracy_nghiem = (Đúng + No_answer hợp lệ) / mẫu số ; accuracy_noi = thêm cả "Một phần".
-//
-// Nhãn CUỐI CÙNG của mỗi dòng = nhãn trong file của người_chính của tỉnh đó.
-// Dòng chung_2_nguoi = x nằm ở cả 2 file: nhãn của người kia chỉ dùng để tính độ đồng thuận (kappa).
-// Muốn đổi nhãn cuối cùng sau khi bàn bạc: người chính sửa trong file của mình rồi chạy lại.
-
 const fs = require("fs");
 const path = require("path");
 const XLSX = require("xlsx");
@@ -45,8 +27,8 @@ if (!files.length) {
   console.error("Không thấy file cham_tay_*.xlsx trong", DIR);
   process.exit(1);
 }
-const mine = new Map(); // rkey -> row (nhãn của người chính)
-const other = new Map(); // rkey -> row (nhãn của người kia, chỉ dòng chung)
+const mine = new Map();
+const other = new Map();
 const warnings = [];
 for (const f of files) {
   const grader = f.replace(/^cham_tay_/, "").replace(/\.xlsx$/, "");
@@ -141,7 +123,6 @@ const group = (rs, fn) => {
 };
 const modelRank = (m) => MODEL_ORDER.indexOf(m);
 
-// rule_based có provider = "chung": nhân bản cho cả 2 provider khi so sánh
 const rowsFor = (prov) =>
   graded.filter(
     (r) =>
@@ -205,9 +186,9 @@ causes.sort(
     b.so_dong - a.so_dong,
 );
 
-// ---------- so sánh cặp Gemini vs Cohere trên CÙNG câu hỏi ----------
+// ---------- so sánh cặp Gemini vs Cohere trên cùng câu hỏi ----------
 function binom2(b, c) {
-  // McNemar chính xác (2 phía)
+  // McNemar
   const n = b + c;
   if (!n) return null;
   const k = Math.min(b, c);
@@ -316,7 +297,7 @@ const lech = autoRows
     ghi_chu: r.ghi_chu || "",
   }));
 
-// ---------- đồng thuận giữa 2 người (dòng chung) ----------
+// ---------- đồng thuận giữa 2 người ----------
 const agreeRows = [];
 const bat = [];
 for (const [k, r] of mine) {

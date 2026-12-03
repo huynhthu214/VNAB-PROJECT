@@ -1,9 +1,6 @@
 require("dotenv").config();
 const { legalSuffix } = require("../src/utils/legalRef");
 const pool = require("../src/config/db");
-
-// Hai "document ảo" cố định để chứa các chunk tổng hợp tự động.
-// Dùng id âm để chắc chắn không đụng id thật của legal_documents.
 const DOC_ID_OLD_TO_NEW = -1;
 const DOC_ID_NEW_TO_OLD = -2;
 // Document riêng cho dữ liệu ánh xạ cấp tỉnh
@@ -77,8 +74,7 @@ async function trimExtraChunks(documentId, keepCount) {
   );
 }
 
-// ============ 1) CŨ -> MỚI: 1 chunk / 1 đơn vị cũ ============
-// (Cùng logic với tryOldUnitMatch, nhưng gộp sẵn nếu 1 đơn vị cũ bị chia làm nhiều phần)
+//  CŨ -> MỚI: 1 chunk / 1 đơn vị cũ
 async function generateOldToNew() {
   const { rows } = await pool.query(`
     SELECT o.id AS old_id, o.name AS old_name, o.parent_name, o.province_old,
@@ -118,8 +114,7 @@ async function generateOldToNew() {
       g.new_names.length === 1
         ? `${g.old_name}, ${g.parent_name}, ${prov} (cũ) hiện nay thuộc ${g.new_names[0]}${suffix}.`
         : `${g.old_name}, ${g.parent_name}, ${prov} (cũ) hiện nay được chia thành ${g.new_names.length} phần, thuộc ${g.new_names.join(", ")}${suffix}.`;
-    // Nếu tất cả đơn vị mới đều thuộc CÙNG 1 tỉnh -> gán rõ province_new_id.
-    // Nếu bị chia sang nhiều tỉnh khác nhau (hiếm) -> để NULL (chunk hiển thị ở mọi tab).
+
     const provinceNewId =
       g.province_new_ids.size === 1 ? [...g.province_new_ids][0] : null;
     await upsertChunk(
@@ -135,9 +130,7 @@ async function generateOldToNew() {
   console.log(`[cũ->mới] Đã sinh/cập nhật ${idx} chunk`);
 }
 
-// ============ 2) MỚI -> CŨ: 1 chunk / 1 đơn vị mới, gộp đủ các đơn vị cũ ============
-// (Cùng logic với tryNewUnitMatch - đây là phần quan trọng nhất để sửa lỗi
-//  câu hỏi kiểu "X được sáp nhập từ những đơn vị nào?")
+// 2) MỚI -> CŨ: 1 chunk / 1 đơn vị mới, gộp đủ các đơn vị cũ
 async function generateNewToOld() {
   const { rows } = await pool.query(`
     SELECT n.id AS new_id, n.name AS new_name, n.province_new_id,
@@ -189,7 +182,7 @@ async function generateNewToOld() {
   console.log(`[mới->cũ] Đã sinh/cập nhật ${idx} chunk`);
 }
 
-// ============ 3) CẤP TỈNH: CŨ -> MỚI ============
+// 3) CẤP TỈNH: CŨ -> MỚI
 async function generateProvinceOldToNew() {
   const { rows } = await pool.query(`
     SELECT
@@ -256,7 +249,7 @@ async function generateProvinceOldToNew() {
   console.log(`[tỉnh cũ->mới] Đã sinh/cập nhật ${idx} chunk`);
 }
 
-// ============ 4) CẤP TỈNH: MỚI -> CŨ ============
+//  4) CẤP TỈNH: MỚI -> CŨ
 async function generateProvinceNewToOld() {
   const { rows } = await pool.query(`
     SELECT

@@ -9,15 +9,10 @@ const MERGE_TYPE_MAP = {
   "không sắp xếp": "toan_bo",
 };
 
-// ============================================================================
-// Chuẩn hóa tên tỉnh để so khớp giữa các sheet/tỉnh khác nhau, bất kể cách viết
-// (VD: "TP. Hồ Chí Minh" vs "Thành phố Hồ Chí Minh" vs "Tỉnh An Giang (89)"
-//  đều rút về cùng 1 "core" để so khớp được với nhau)
-// ============================================================================
 function normalizeProvinceCore(name) {
   return (name || "")
-    .replace(/\s*\(\d+\)\s*$/, "") // bỏ mã GSO dạng " (89)" nếu có
-    .replace(/^(Tỉnh|TP\.?|Thành phố)\s+/i, "") // bỏ tiền tố Tỉnh/TP./Thành phố
+    .replace(/\s*\(\d+\)\s*$/, "")
+    .replace(/^(Tỉnh|TP\.?|Thành phố)\s+/i, "")
     .trim()
     .toLowerCase()
     .normalize("NFD")
@@ -25,13 +20,6 @@ function normalizeProvinceCore(name) {
     .replace(/đ/g, "d");
 }
 
-// admin_units_new.code là VARCHAR(20) - không đủ chỗ ghép tên dài, dùng mã ngắn tuần tự ổn định.
-// QUAN TRỌNG: code phải nhúng thẳng province_new_id (khoá ngoại ổn định, không đổi
-// giữa các lần chạy script) làm tiền tố. Nếu chỉ đếm số thứ tự thuần tuý (u0001, u0002...)
-// thì mỗi lần chạy script (mỗi file/mỗi tỉnh) là 1 tiến trình Node độc lập, bộ đếm luôn
-// reset về 1 -> CHẮC CHẮN sẽ có lúc 2 tỉnh khác nhau vô tình trùng số thứ tự -> trùng code
-// -> ON CONFLICT (code) nối nhầm dữ liệu 2 tỉnh vào chung 1 admin_units_new.id (đây chính
-// là nguyên nhân bug dữ liệu bị trộn lẫn hàng loạt tỉnh trước đó).
 function buildUnitCodeMap(rows, provinceNewIdMap) {
   const keyOf = (r) => {
     const provId = provinceNewIdMap[(r.new_parent || "").trim()];
@@ -41,9 +29,6 @@ function buildUnitCodeMap(rows, provinceNewIdMap) {
     a.localeCompare(b, "vi"),
   );
 
-  // Đếm số thứ tự RIÊNG theo từng tỉnh (provId) - vì provId lấy từ DB (đã tồn tại
-  // sẵn/ổn định qua mọi lần chạy), 2 lần chạy khác nhau cho 2 tỉnh khác nhau sẽ luôn
-  // sinh ra tiền tố "p{provId}_" khác nhau -> không thể trùng code giữa các tỉnh.
   const counters = new Map();
   const map = new Map();
   for (const key of uniqueKeys) {
@@ -55,7 +40,6 @@ function buildUnitCodeMap(rows, provinceNewIdMap) {
   return map;
 }
 
-// Tải file 1 lần duy nhất, cứu sống RAM
 function getWorkbook(filePath) {
   return XLSX.readFile(filePath);
 }
@@ -66,12 +50,6 @@ function getSheetData(workbook, sheetName) {
   return XLSX.utils.sheet_to_json(sheet, { defval: "" });
 }
 
-// ============================================================================
-// Xây map "quận/huyện cũ" -> "core tên tỉnh cũ" TỰ ĐỘNG từ sheet "Sheet1"
-// (nếu file có sheet này - file mẫu do nhóm tự soạn đều có sẵn cột
-//  "Quận/Huyện cũ" + "Tỉnh/TP cũ (trước sáp nhập)"). Không cần code cứng
-//  danh sách quận/huyện theo từng tỉnh nữa -> tự mở rộng được cho mọi tỉnh.
-// ============================================================================
 function buildDistrictToProvinceCoreMap(workbook) {
   const rows = getSheetData(workbook, "Sheet1");
   const map = {};
@@ -119,9 +97,7 @@ async function importData(client, filePath) {
 
   // ---------- Nạp Tỉnh ----------
   const provRows = getSheetData(wb, "Tinh") || [];
-  // provinceOldNameMap: core-name -> tên tỉnh cũ CHÍNH XÁC như trong DB (dùng làm FK)
   const provinceOldNameMap = {};
-  // provinceNewIdMap: tên tỉnh mới CHÍNH XÁC (cột new_province_name / new_parent) -> id trong provinces_new
   const provinceNewIdMap = {};
 
   for (const r of provRows) {
@@ -177,7 +153,6 @@ async function importData(client, filePath) {
     }
     const docId = await upsertLegalDocument(client, r);
 
-    // ---- Xác định tỉnh CŨ của dòng này (tự động, không hard-code) ----
     const districtKey = (r.old_parent || "").trim();
     const parentClean = String(r.old_parent || "")
       .replace(/\s*\(\d+\)\s*$/, "")
@@ -195,10 +170,8 @@ async function importData(client, filePath) {
       countSkipped++;
       continue;
     }
-    // nhãn hiển thị dạng text, chỉ mang tính thông tin (không còn CHECK constraint ràng buộc)
     const provinceOldLabel = `${provinceOldFkName} (cũ)`;
 
-    // ---- Xác định tỉnh MỚI của dòng này (đọc trực tiếp từ cột new_parent) ----
     const newParentName = (r.new_parent || "").trim();
     const provinceNewId = provinceNewIdMap[newParentName];
     if (!provinceNewId) {

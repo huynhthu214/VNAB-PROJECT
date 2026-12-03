@@ -1,5 +1,3 @@
-// Chạy trong thư mục có safeRewrite.js:  node analyzeRewrite.js prompt_debug.jsonl
-// Với mỗi dòng log, hỏi: safeRewrite có chặn câu viết lại này không? rồi đối chiếu với việc LLM từ chối.
 const fs = require("fs");
 const { safeRewrite } = require("./safeRewrite");
 const f = process.argv[2] || "prompt_debug.jsonl";

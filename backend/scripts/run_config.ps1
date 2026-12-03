@@ -1,6 +1,3 @@
-# Cách dùng (ĐỨNG Ở thư mục backend để .env được nạp; backend ĐÃ khởi động sẵn với cờ tương ứng):
-#   .\scripts\run_config.ps1 -Tag m3_3a -Models advanced_rag -Provider gemini -Subset "$PWD\scripts\subsets\ablation"
-#   .\run_config.ps1 -Tag m3_3a -Models advanced_rag -Provider gemini -Subset "D:\...\subsets\ablation"
 param(
   [Parameter(Mandatory=$true)][string]$Tag,          # tên thư mục kết quả: data\batch_results\<Tag>\<tỉnh>
   [Parameter(Mandatory=$true)][string]$Models,       # vd: advanced_rag  hoặc  advanced_rag,modular_rag

@@ -1,42 +1,26 @@
-// scripts/generatePilotSet.js
-// Dựng PILOT MỚI để chỉnh/kiểm chứng ngưỡng rerank. Pilot KHÔNG được trùng câu hỏi với bộ test đóng băng.
-//
-// Quy trình:
-//   1) Sinh bộ ứng viên bằng generator (seed khác, thư mục ra riêng, KHÔNG đụng data/offical_test):
-//        node scripts/generateTestMatrix.js --excel-dir "<thư mục dữ liệu>" --all --hcm-fresh --seed 2026 --out-dir data/pilot_candidates
-//   2) Chạy file này để lọc và chọn pilot:
-//        node scripts/generatePilotSet.js            (mặc định seed 2026)
-//        node scripts/generatePilotSet.js --seed 7   (đổi seed lấy mẫu)
-//        node scripts/generatePilotSet.js --force    (cho phép ghi đè pilot_v2.xlsx đã có)
-//
-// Chỉ ĐỌC: data/offical_test, data/pilot_candidates, pilot_questions_fixed.csv (33 câu pilot cũ)
-// Chỉ GHI: data/pilot_v2/pilot_v2.xlsx và data/pilot_v2/pilot_v2_questions.csv
 try {
   require("dotenv").config();
-} catch (e) {
-  /* dotenv không bắt buộc */
-}
+} catch (e) {}
 const fs = require("fs");
 const path = require("path");
 const XLSX = require("xlsx");
 
 const DATA_DIR = path.join(__dirname, "../data");
-const FROZEN_DIR = path.join(DATA_DIR, "offical_test"); // bộ test đóng băng (giữ nguyên tên thư mục)
-const CAND_DIR = path.join(DATA_DIR, "pilot_candidates"); // ứng viên do generator sinh ở bước 1
+const FROZEN_DIR = path.join(DATA_DIR, "offical_test");
+const CAND_DIR = path.join(DATA_DIR, "pilot_candidates");
 const OLD_PILOT_CSV = path.join(__dirname, "../pilot_questions_fixed.csv");
 const OUT_DIR = path.join(DATA_DIR, "pilot_v2");
 const OUT_XLSX = path.join(OUT_DIR, "pilot_v2.xlsx");
 const OUT_CSV = path.join(OUT_DIR, "pilot_v2_questions.csv");
-const BY_PROV_DIR = path.join(OUT_DIR, "by_province"); // runBatchTest.js chạy theo từng tỉnh nên cần file riêng cho mỗi tỉnh
+const BY_PROV_DIR = path.join(OUT_DIR, "by_province");
 
 function getArg(name) {
   const i = process.argv.indexOf(name);
   return i !== -1 ? process.argv[i + 1] : null;
 }
-const SEED = Number(getArg("--seed") || 2026); // ghi seed này vào báo cáo
+const SEED = Number(getArg("--seed") || 2026);
 const FORCE = process.argv.includes("--force");
 
-// Số câu CÓ ĐÁP ÁN lấy từ ứng viên cho mỗi nhóm. T6, T7, T8_ambiguous không dùng để chỉnh ngưỡng rerank.
 const QUOTA = {
   T1_1_to_1: 8,
   T2_1_to_N: 8,
@@ -45,7 +29,6 @@ const QUOTA = {
   T5_new_to_old: 10,
 };
 
-// Câu NGOÀI PHẠM VI viết tay (khác kiểu mẫu của generator). Câu nào trùng bộ test sẽ tự bị loại.
 const OOS_KEYWORD = "ngoài phạm vi";
 const OOS = [
   "Giá thuê căn hộ ở Phường Sài Gòn hiện nay là bao nhiêu?",
@@ -70,13 +53,10 @@ const OOS = [
   "Tên gọi cũ của Phường Tân Hòa Đông thời Pháp thuộc là gì?",
 ];
 
-// runBatchTest.js bắt buộc có PROVINCE, nên câu ngoài phạm vi cũng phải gán vào một tỉnh:
-// câu nhắc tên đơn vị của TP.HCM gán HCM, các câu còn lại chia vòng cho cả 8 tỉnh
 const PROV_CODES = ["HCM", "AG", "CM", "CT", "DN", "DT", "TN", "VL"];
 const HCM_WORDS =
   /Sài Gòn|Tân Định|Bến Nghé|Vĩnh Hội|Bàn Cờ|Cầu Ông Lãnh|Tân Hòa Đông|Xuân Hòa|TP\.HCM/i;
 
-// Cột ghi ra: cùng cấu trúc bộ test để runBatchTest.js đọc được, thêm province và unit_overlap
 const COLS = [
   "test_id",
   "category",
@@ -178,7 +158,6 @@ function loadOldPilot() {
   );
 }
 
-// Lấy k dòng, xoay vòng giữa các tỉnh để pilot không dồn vào một tỉnh
 function roundRobin(rows, k) {
   const byProv = new Map();
   for (const r of rows) {
@@ -254,7 +233,6 @@ function run() {
     );
     const total = rows.length;
     if (cat === "T2_1_to_N") {
-      // mỗi case T2 có 3 cách hỏi, chỉ lấy 1 cách cho mỗi (tỉnh, case)
       const used = new Set();
       rows = rows.filter((r) => {
         const key = `${r.province}|${r.source_case}`;
@@ -285,7 +263,7 @@ function run() {
     ]);
   }
 
-  // Câu ngoài phạm vi viết tay
+  // Câu ngoài phạm vi
   const oosKept = OOS.filter((q) => !banned.has(norm(q)));
   let rr = 0;
   const oosRows = oosKept.map((q, i) => ({
@@ -298,7 +276,6 @@ function run() {
     unit_overlap: false,
   }));
 
-  // Đổi mã để không lẫn với bộ test khi phân tích log và kết quả
   const pilot = [...picked, ...oosRows].map((r) => {
     const out = {};
     for (const c of COLS) out[c] = r[c] ?? "";
@@ -327,11 +304,10 @@ function run() {
   );
   XLSX.writeFile(wb, OUT_XLSX);
 
-  // File theo tỉnh, cùng định dạng test_matrix_<MÃ>.xlsx để runBatchTest.js đọc được
   fs.mkdirSync(BY_PROV_DIR, { recursive: true });
   for (const f of fs.readdirSync(BY_PROV_DIR)) {
     if (/^test_matrix_.+\.xlsx$/i.test(f))
-      fs.unlinkSync(path.join(BY_PROV_DIR, f)); // tránh sót file cũ khi chạy lại --force
+      fs.unlinkSync(path.join(BY_PROV_DIR, f));
   }
   const groups = new Map();
   for (const r of pilot) {

@@ -8,8 +8,7 @@ const { Pool } = require("pg");
 // ============ CẤU HÌNH — ĐỔI GIỮA CÁC LƯỢT CHẠY ============
 const LLM_PROVIDER = process.env.LLM_PROVIDER_OVERRIDE || "gemini"; // "gemini" | "cohere"
 const ALL_MODELS = ["rule_based", "naive_rag", "advanced_rag", "modular_rag"];
-// MODELS_OVERRIDE (run_config.ps1) hoặc MODELS_TO_RUN đều được, ví dụ "advanced_rag,modular_rag".
-// Không đặt -> chạy đủ 4 model.
+
 const modelsEnv = process.env.MODELS_OVERRIDE || process.env.MODELS_TO_RUN;
 const MODELS_TO_RUN = modelsEnv
   ? modelsEnv
@@ -37,10 +36,8 @@ if (!PROV) {
 }
 const RUN_ID = new Date().toISOString().replace(/[:.]/g, "-");
 const PROMPT_VERSION = process.env.PROMPT_VERSION || "v2";
-let PROVINCE_ID; // gán trong run()
+let PROVINCE_ID;
 
-// Tra id tỉnh trên DB của MÁY NÀY theo mã tỉnh (cột provinces_new.code). Nếu DB chưa có cột code
-// hoặc chưa gán mã cho tỉnh này thì tra theo tên (cảnh báo) để không chặn việc chạy batch.
 async function resolveProvinceId(code, name) {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
@@ -52,7 +49,7 @@ async function resolveProvinceId(code, name) {
         [code],
       ));
     } catch (err) {
-      if (err.code !== "42703") throw err; // 42703 = cột code chưa tồn tại
+      if (err.code !== "42703") throw err;
       hasCodeColumn = false;
     }
     if (rows.length === 0) {
@@ -91,8 +88,6 @@ const QUESTION_END = process.env.QUESTION_END
   : null;
 
 const API_BASE_URL = "http://localhost:3000/api/v1";
-// RESULTS_ROOT (đường dẫn tuyệt đối) có ưu tiên cao nhất.
-// Nếu không, RESULTS_TAG="m3_safe" -> ghi vào ../data/batch_results/m3_safe (không đè official_batch).
 const RESULTS_ROOT = process.env.RESULTS_ROOT
   ? path.resolve(process.env.RESULTS_ROOT)
   : path.join(
@@ -100,18 +95,10 @@ const RESULTS_ROOT = process.env.RESULTS_ROOT
       "../data/batch_results",
       process.env.RESULTS_TAG || "official_batch",
     );
-const RESULTS_DIR = path.join(RESULTS_ROOT, PROVINCE_CODE); // kết quả tách theo tỉnh
-const SUMMARY_PATH = path.join(RESULTS_ROOT, "timing_summary.xlsx"); // 1 file tổng hợp chung mọi tỉnh
+const RESULTS_DIR = path.join(RESULTS_ROOT, PROVINCE_CODE);
+const SUMMARY_PATH = path.join(RESULTS_ROOT, "timing_summary.xlsx");
 
-const CONCURRENCY = 4; // chỉ áp dụng cho rule_based (không gọi AI)
-
-// concurrency=3 cho naive_rag từng chạy sạch 1 lần (22/9, 0 lỗi) nhưng lần
-// khác lại gây 429 hàng loạt — tức bản thân số concurrency không phải chốt
-// chặn thật sự, giới hạn RPM mới là chốt chặn thật.
-//
-// Cohere: CHƯA CÓ DỮ LIỆU THẬT ở quy mô 161 câu (mới pilot 30 câu), nên cấu
-// hình cố tình THẬN TRỌNG hơn Gemini — gần như tuần tự. Chỉ nới ra (tăng
-// concurrency/RPM) sau khi 1 lượt full chạy sạch không có RATE_LIMITED.
+const CONCURRENCY = 4;
 const PROVIDER_PROFILES = {
   gemini: {
     concurrency: { naive_rag: 2, advanced_rag: 2, modular_rag: 4 },
@@ -169,7 +156,6 @@ function readTestSet(filePath) {
 
     expected_answer: row.expected_answer,
 
-    // Không phải field gốc của Test Matrix, nhưng runner cũ cần field này.
     expected_branch: inferExpectedBranch(row.category),
 
     source_doc: "1685/NQ-UBTVQH15",
@@ -243,10 +229,6 @@ function sleep(ms) {
 }
 
 // ============ RATE LIMITER THEO REQUEST/PHÚT ============
-// Khác với createLimiter (giới hạn số request ĐANG chạy song song), hàm này
-// giới hạn NHỊP KHỞI request mới — đúng thứ RPM của provider thật sự kiểm
-// soát. Nhiều request vẫn có thể đang "in-flight" cùng lúc, nhưng thời điểm
-// BẮT ĐẦU của mỗi request được giãn đều theo đúng requestsPerMinute.
 function createRateLimiter(requestsPerMinute) {
   const minIntervalMs = 60000 / requestsPerMinute;
   let nextSlot = Date.now();
@@ -293,9 +275,7 @@ async function callAskApi(question, model, provider, provinceId, attempt = 0) {
       await sleep(waitMs);
       return callAskApi(question, model, provider, provinceId, attempt + 1);
     }
-    // SERVICE_UNAVAILABLE thường là embedding/rerank service cục bộ (FastAPI,
-    // 1 worker đồng bộ) bị nghẽn tạm thời khi nhiều request chạy đồng thời,
-    // KHÔNG phải lỗi vĩnh viễn như rate limit thật. Chờ ngắn hơn.
+
     if (errorCode === "SERVICE_UNAVAILABLE" && attempt < MAX_RETRIES) {
       const waitMs = 5000 * (attempt + 1);
       console.log(
@@ -338,11 +318,7 @@ function normalizeAnswerText(s) {
 
 function countAdminUnitMentions(answerText) {
   if (!answerText) return 0;
-  // Cắt bỏ phần "theo <số nghị quyết>" để không đếm nhầm số hiệu văn bản
   const mainPart = answerText.split(/,?\s*theo\s+/i)[0];
-  // LƯU Ý: không dùng \b quanh "và"/"cộng với" — \b của JS chỉ nhận biết
-  // ký tự ASCII [A-Za-z0-9_], nên với từ có dấu (à, ộ...) \b không khớp
-  // đúng ranh giới từ. Tách theo khoảng trắng bao quanh thay vì word-boundary.
   const segments = mainPart.split(/,|\s+và\s+|\s+cộng với\s+/i);
   const unitRegex = /^(Phường|Xã|Thị trấn|Đặc khu)\s+\S.*$/i;
   const names = segments.map((s) => s.trim()).filter((s) => unitRegex.test(s));
@@ -374,8 +350,6 @@ function evaluateAnswer(q, result) {
 
   // ===== Ambiguous =====
   if (q.category === "T8_ambiguous") {
-    // Chỉ tính là PASS khi câu trả lời THỰC SỰ yêu cầu làm rõ. Không dùng riêng
-    // "quận"/"huyện" vì câu trả lời đã chốt một đơn vị cũng nhắc tên quận/huyện.
     const CLARIFY_PHRASES = [
       "nhiều đơn vị",
       "cho biết cụ thể",
@@ -476,7 +450,6 @@ function buildResultRow(q, model, result) {
     confidence: result.confidence,
     response_time_ms: result.response_time_ms,
 
-    // null = câu không gọi LLM (rule_based, modular nhánh structured) hoặc lỗi
     input_tokens: result.input_tokens ?? null,
     output_tokens: result.output_tokens ?? null,
     total_tokens:
@@ -526,12 +499,6 @@ async function runModel(model, questions, tempJsonlPath) {
       ),
     );
   } else {
-    // Chạy song song có giới hạn, kiểm soát bằng 3 lớp:
-    // (1) createLimiter: không quá N request chạy đồng thời
-    // (2) createRateLimiter: không quá M request KHỞI ĐỘNG mỗi phút
-    // (3) circuit breaker: nếu >=8/10 lần hoàn thành GẦN NHẤT đều lỗi, dừng
-    //     lên lịch các câu còn lại. Cần thiết vì đã quan sát thấy Cohere hết
-    //     quota rồi chạy tiếp 100+ câu lỗi liên tục vô ích.
     const limit = createLimiter(getConcurrency(model));
     const throttle = createRateLimiter(getRateLimitRpm(model));
     const CIRCUIT_BREAKER_WINDOW = 10;
@@ -591,7 +558,6 @@ async function runModel(model, questions, tempJsonlPath) {
   const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
   const rows = readJsonLines(tempJsonlPath);
   const elapsed = Number(((Date.now() - startedAt) / 1000).toFixed(1));
-  // Chỉ tính các câu CÓ gọi LLM (token != null); câu structured/no-LLM không kéo trung bình xuống 0
   const llmRows = rows.filter(
     (r) => r.input_tokens != null || r.output_tokens != null,
   );
@@ -667,7 +633,6 @@ function convertJsonlToXlsx(jsonlPath, xlsxPath, sheetName) {
   XLSX.writeFile(workbook, xlsxPath);
 }
 
-// Ghi thêm dòng vào bảng tổng hợp - CỘNG DỒN qua nhiều lần chạy để so sánh Gemini vs Cohere
 function appendSummaryRows(newRows) {
   let existingRows = [];
   if (fs.existsSync(SUMMARY_PATH)) {

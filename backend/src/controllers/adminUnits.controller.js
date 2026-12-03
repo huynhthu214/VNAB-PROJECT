@@ -132,7 +132,6 @@ async function getById(req, res) {
         .json(fail("Không tìm thấy đơn vị hành chính", "UNIT_NOT_FOUND"));
     }
 
-    // ĐÃ SỬA: thêm m.merge_type (trước đây thiếu, không khớp API_DOC.md mục 2.5)
     const oldUnitsResult = await pool.query(
       `SELECT o.name AS old_name, o.parent_name AS old_parent, po.name AS old_province,
               m.merge_type

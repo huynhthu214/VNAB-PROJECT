@@ -1,49 +1,12 @@
-// scripts/generateTestMatrix.js
-// Sinh bộ câu hỏi kiểm thử cho các tỉnh/thành, CÙNG cấu trúc với test_matrix_TPHCM.xlsx
-// (161 câu, 9 nhóm: T1, T2, T3, T4, T5, T6, T7, T8_ambiguous, T8_out_of_scope).
-// Mỗi câu bám dữ liệu thật trong DB (unit_mapping) nên đáp án đều kiểm chứng được.
-//
-// Cách dùng (đọc thẳng file Excel dữ liệu, KHÔNG cần DB):
-//   node scripts/generateTestMatrix.js --excel-dir <thư mục> --list
-//   node scripts/generateTestMatrix.js --excel-dir <thư mục> --all                    # TẤT CẢ: HCM (đã sửa lỗi) + 7 tỉnh (profile small)
-//   node scripts/generateTestMatrix.js --excel-dir <thư mục> --province "dong nai"    # 1 tỉnh theo tên
-//   node scripts/generateTestMatrix.js --excel-dir <thư mục> --province "ho chi minh" --profile full   # bộ 161 câu như TP.HCM
-//   Thư mục chứa: *_data_collection.xlsx của 7 tỉnh (+ du_lieu_tphcm*.xlsx nếu có, luôn là id 1).
-//   Nên để đủ cả HCM trong thư mục để đếm trùng tên/va chạm trên toàn bộ dữ liệu.
-// Đọc từ PostgreSQL (bỏ --excel-dir): --list | --province-id N | --province "tên" | --all
-// Tùy chọn chung: --seed 123 | --profile small|full | --out-dir <thư mục ghi kết quả> | --per-province N (mặc định 61 câu/tỉnh)
-// TP.HCM trong --all: nếu có data/test_matrix_TPHCM.xlsx (bộ 161 câu đang dùng) thì GIỮ NGUYÊN câu hỏi và chỉ sửa
-//   các dòng sai, ghi ra test_matrix_HCM.xlsx (file gốc không bị đụng). Chỉ định file khác: --hcm-base <file>.
-//   Muốn bộ HCM sinh mới hoàn toàn (câu khác bộ cũ): --hcm-fresh. Bỏ HCM: --no-hcm.
-// Kiểm tra chéo file test có sẵn với dữ liệu (không sửa file gốc):
-//   node scripts/generateTestMatrix.js --excel-dir <thư mục> --audit data/test_matrix_TPHCM.xlsx --province-id 1
-//   (thêm --fix để ghi thêm bản <tên>_fixed.xlsx)
-//
-// Kết quả: <out-dir mặc định ../data>/test_matrix_<MÃ>.xlsx (sheet "TestCases_<số câu>" + sheet "TestMatrix").
-// Dùng seed cố định (mặc định 42) nên chạy lại cho đúng cùng bộ câu hỏi.
-//
-// Khác biệt có chủ ý so với bản cũ (đều theo file test_matrix_TPHCM.xlsx):
-//  - T2 sinh theo "case": mỗi đơn vị cũ bị chia hỏi 3 cách (test_id dạng XXX-T2-01-1/-2/-3)
-//  - T4, T6, T7 lấy từ chính các đơn vị bị chia ở T2 (T4 chỉ hỏi phần "một phần")
-//  - T5 dùng lại đúng các đơn vị mới của T3 (hỏi ngược cùng một đơn vị)
-//  - T6 đếm số đơn vị MỚI mà 1 đơn vị CŨ được chia ra (bản cũ đếm theo chiều ngược lại)
-//  - T7 viết không dấu trên các đơn vị bị chia, câu hỏi và đáp án luôn cùng 1 đơn vị
-//  - T8_out_of_scope có must_contain = "ngoài phạm vi", có câu "bẫy" nhắc tên đơn vị thật
-//  - expected_answer có hậu tố (toàn bộ)/(một phần); difficulty viết hoa chữ đầu như file mẫu
-
 try {
   require("dotenv").config();
-} catch (e) {
-  /* dotenv chỉ cần khi đọc DB */
-}
+} catch (e) {}
 const path = require("path");
 const XLSX = require("xlsx");
-let source = null; // nguồn dữ liệu, chọn trong main(): PostgreSQL hoặc thư mục Excel
+let source = null;
 
 // ======== SỐ CÂU MỖI NHÓM ========
-// full  = đúng bộ TP.HCM (161 câu). small = tỉnh dữ liệu ít hơn (tối đa ~61 câu).
-// T2_cases là số ĐƠN VỊ CŨ bị chia; số câu T2 = T2_cases x 3 cách hỏi.
-// Thực tế bị chặn bởi dữ liệu có sẵn, thiếu sẽ được in ra ở cuối.
+
 const PROFILES = {
   full: {
     T1: 15,
@@ -69,9 +32,6 @@ const PROFILES = {
   },
 };
 
-// Mục tiêu số câu MỖI TỈNH (profile small) để 7 tỉnh có số câu sát nhau. Tỉnh nào ít đơn vị bị chia
-// (thiếu câu ở T2/T4/T6/T7) sẽ được bù sang T3, T5, T8_ambiguous, T1 (các nhóm dữ liệu nào cũng có nhiều)
-// theo kiểu xoay vòng cho tới khi đủ. Đổi bằng --per-province N; --per-province 0 để tắt cân bằng.
 const PER_PROVINCE_TARGET = 61;
 const GROW_ORDER = ["T3", "T5", "T8_amb", "T1"];
 const GROUP_KEY = {
@@ -86,11 +46,9 @@ const GROUP_KEY = {
   T8_out_of_scope: "T8_oos",
 };
 
-// Từ khóa Model 1 phải nói ra khi hỏi lại vì tên trùng. Bộ TP.HCM dùng "quận".
-// Nếu câu hỏi lại của hệ thống ghi "quận/huyện" thì giữ nguyên; nếu chỉ ghi "huyện" thì đổi tại đây.
 const AMBIGUOUS_KEYWORD = "quận";
 const OUT_OF_SCOPE_KEYWORD = "ngoài phạm vi";
-const FALLBACK_DOC_TITLE = "Nghị quyết 202/2025/QH15"; // dùng khi DB không có văn bản gắn với tỉnh
+const FALLBACK_DOC_TITLE = "Nghị quyết 202/2025/QH15";
 
 const PURPOSES = {
   T1_1_to_1: "Lookup cũ → mới, quan hệ 1→1",
@@ -151,8 +109,6 @@ function provinceCode(name) {
     .join("");
 }
 
-// Chuỗi must_contain cho danh sách đơn vị cũ. Nếu 1 tên là tiền tố của tên khác
-// (VD "Phường 1" nằm trong "Phường 10") thì thêm "(quận)" để khỏi khớp nhầm.
 function oldNamesForMatch(entries) {
   const names = entries.map((e) => e.name);
   const out = entries.map((e) =>
@@ -167,11 +123,6 @@ const oldLabel = (e) => `${e.name} (${e.parent})`;
 const mergeSuffix = (m) => (m === "mot_phan" ? "một phần" : "toàn bộ");
 const withMerge = (r) => `${r.new_name} (${mergeSuffix(r.merge_type)})`;
 const keyNP = (name, parent) => `${name}|${parent}`;
-// File dữ liệu 7 tỉnh ghi quận/huyện cũ kèm mã, VD "Thành phố Long Xuyên (883)"; bộ test HCM thì không.
-// Bỏ mã ở mọi nơi để câu hỏi tự nhiên và để phát hiện trùng tên đúng.
-// Cũng chuẩn hóa cách viết hoa loại đơn vị ("Thị Xã" -> "Thị xã"): dữ liệu Vĩnh Long có
-// "Phường Thành Phước" bị ghi 2 dòng với "Thị Xã Bình Minh" và "Thị xã Bình Minh", nếu DB coi là
-// 2 đơn vị khác nhau thì đơn vị bị chia 2 sẽ thành 2 đơn vị mỗi cái chỉ có 1 nơi nhập vào.
 const cleanParent = (s) =>
   (s || "")
     .replace(/\s*\(\d+\)\s*$/, "")
@@ -183,9 +134,6 @@ const norm = (s) => stripDiacritics(String(s ?? "")).toLowerCase();
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // ======== NGUỒN DỮ LIỆU ========
-// Mặc định đọc PostgreSQL (qua ../src/config/db). Thêm --excel-dir <thư mục> để đọc thẳng các file
-// *_data_collection.xlsx của 7 tỉnh (và du_lieu_tphcm*.xlsx nếu có, gán id 1), không cần DB.
-// Cả hai nguồn trả cùng một dạng dữ liệu nên logic sinh câu hỏi phía dưới giống hệt nhau.
 function makeDbSource() {
   const pool = require("../src/config/db");
   return {
@@ -258,18 +206,17 @@ function makeExcelSource(dir) {
     throw new Error(`Không thấy file *_data_collection.xlsx nào trong ${dir}`);
   }
 
-  const provinces = []; // {id, name, title}
-  const rows = []; // dòng ánh xạ đã chuẩn hóa, mỗi dòng có prov
+  const provinces = [];
+  const rows = [];
   const oldIds = new Map();
   const newIds = new Map();
   provFiles.forEach((file, idx) => {
-    const id = file === hcm ? 1 : idx + (hcm ? 1 : 2); // HCM luôn = 1; 7 tỉnh còn lại = 2, 3, ... theo thứ tự tên file
+    const id = file === hcm ? 1 : idx + (hcm ? 1 : 2);
     const wb = XLSX.readFile(path.join(dir, file));
     const xp = XLSX.utils
       .sheet_to_json(wb.Sheets["XaPhuong"], { defval: "" })
       .filter((r) => r.old_unit_name);
     if (xp.length === 0) throw new Error(`${file}: sheet XaPhuong rỗng`);
-    // tỉnh cũ của từng dòng nằm ở sheet Sheet1, tra theo (đơn vị cũ, quận/huyện cũ, đơn vị mới)
     const oldProv = new Map();
     if (wb.Sheets["Sheet1"]) {
       for (const r of XLSX.utils.sheet_to_json(wb.Sheets["Sheet1"], {
@@ -301,7 +248,6 @@ function makeExcelSource(dir) {
         province_old,
         new_id: newIds.get(nk),
         new_name,
-        // chỉ "một phần" mới là mot_phan; "toàn bộ", "không sắp xếp"... đều quy về toan_bo
         merge_type:
           String(r.merge_type).trim() === "một phần" ? "mot_phan" : "toan_bo",
       });
@@ -351,9 +297,6 @@ function makeExcelSource(dir) {
 // ======== ĐỌC DỮ LIỆU ========
 async function loadProvinceData(provinceId) {
   const rows = await source.loadRows(provinceId);
-
-  // Gộp theo (tên + quận/huyện đã chuẩn hóa + tỉnh cũ) thay vì old_id, để cùng 1 đơn vị
-  // bị tách làm nhiều old_id (do lệch cách ghi) vẫn được coi là 1 đơn vị
   const byOld = new Map();
   const byNew = new Map();
   for (const r of rows) {
@@ -388,15 +331,10 @@ async function loadProvinceData(provinceId) {
   return { oldUnits: [...byOld.values()], newUnits: [...byNew.values()] };
 }
 
-// Chỉ mục TOÀN BỘ dữ liệu (mọi tỉnh đã nạp). Cần vì:
-//  - "Phường 1" có thể trùng ở nhiều tỉnh, nên độ mơ hồ phải đếm trên toàn bộ
-//  - cùng (tên + quận/huyện) có thể trùng giữa các tỉnh cũ khác nhau
-//    (VD "Huyện Châu Thành" có ở nhiều tỉnh), khi đó câu hỏi kiểu "X, Huyện Châu Thành"
-//    không có đáp án duy nhất và phải loại khỏi các nhóm T1/T2/T4/T6/T7
 async function loadGlobalIndex() {
   const rows = await source.loadAllOld();
-  const namePlaces = new Map(); // name -> Set("parent|province_old")
-  const npProvinces = new Map(); // "name|parent" -> Set(province_old)
+  const namePlaces = new Map();
+  const npProvinces = new Map();
   for (const r of rows) {
     const parent = cleanParent(r.parent_name);
     if (!namePlaces.has(r.name)) namePlaces.set(r.name, new Set());
@@ -408,8 +346,6 @@ async function loadGlobalIndex() {
   const collisions = new Set(
     [...npProvinces.entries()].filter(([, s]) => s.size >= 2).map(([k]) => k),
   );
-  // (tên + quận/huyện) khác nhau nhưng giống hệt khi bỏ dấu (VD "Xã Lộc Thạnh" / "Xã Lộc Thành"):
-  // câu hỏi không dấu của T7 sẽ không phân biệt được hai đơn vị này
   const byStripped = new Map();
   for (const k of npProvinces.keys()) {
     const sk = norm(k);
@@ -426,7 +362,7 @@ async function loadDocTitle(provinceId) {
   return (await source.docTitle(provinceId)) || FALLBACK_DOC_TITLE;
 }
 
-// ======== ĐÁP ÁN CHUẨN TÍNH TỪ DỮ LIỆU (dùng chung cho sinh câu hỏi và kiểm tra) ========
+// ======== ĐÁP ÁN CHUẨN TÍNH TỪ DỮ LIỆU ========
 const splitAnswer = (o) => o.rows.map(withMerge).join("; ");
 function expectedFor(category, o) {
   const names = o.rows.map((r) => r.new_name);
@@ -472,7 +408,7 @@ function expectedForNew(n) {
 function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
   const cases = [];
   const shortfalls = [];
-  const capped = new Set(); // nhóm không đủ dữ liệu để đạt số câu yêu cầu
+  const capped = new Set();
   const counters = {};
 
   function add(group, category, q) {
@@ -495,7 +431,7 @@ function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
       must_contain: q.must_contain || "",
       must_not_contain: q.must_not_contain || "",
       difficulty: q.difficulty,
-      golden: "NO", // đổi thành YES cho các câu đã được người rà soát tay
+      golden: "NO",
       notes: q.notes || "",
     });
   }
@@ -507,14 +443,10 @@ function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
     }
   }
 
-  // Đơn vị cũ có cặp (tên + quận/huyện) trùng giữa các tỉnh cũ thì không hỏi được
-  // theo kiểu "X, Y" vì không có đáp án duy nhất
   const clear = (o) => !globalIdx.collisions.has(keyNP(o.name, o.parent));
   const hasPartial = (o) => o.rows.some((r) => r.merge_type === "mot_phan");
 
   // ---- T1: 1 đơn vị cũ -> đúng 1 đơn vị mới, sáp nhập toàn bộ ----
-  // Ưu tiên đơn vị ĐỔI TÊN. Đơn vị giữ nguyên tên (VD "Phường Tân Định" -> "Phường Tân Định")
-  // chỉ lấy khi thiếu, vì must_contain = tên mới sẽ khớp ngay với tên cũ lặp lại trong câu trả lời.
   const sameName = (o) =>
     o.name.trim().toLowerCase() === o.rows[0].new_name.trim().toLowerCase();
   const poolT1 = data.oldUnits.filter(
@@ -544,7 +476,6 @@ function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
   checkShortfall("T1_1_to_1", P.T1, t1.length);
 
   // ---- T2: 1 đơn vị cũ bị chia thành nhiều đơn vị mới, mỗi case hỏi 3 cách ----
-  // Ưu tiên đơn vị chia nhiều phần nhất (3+ phần), sau đó 2 phần; cùng nhóm thì xáo theo seed.
   const splitPool = data.oldUnits.filter((o) => o.rows.length >= 2 && clear(o));
   const t2Units = shuffle(splitPool, rng)
     .sort((a, b) => b.rows.length - a.rows.length)
@@ -580,7 +511,6 @@ function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
 
   // ---- T3: nhiều đơn vị cũ -> 1 đơn vị mới (liệt kê đầy đủ) ----
   const poolMulti = data.newUnits.filter((n) => n.olds.length >= 2);
-  // Phân tầng như bộ HCM (6/10 câu là Hard = 4+ đơn vị cũ): lấy ~60% từ nhóm nhiều đơn vị cũ nhất
   const hardMulti = shuffle(
     poolMulti.filter((n) => n.olds.length >= 4),
     rng,
@@ -609,7 +539,6 @@ function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
   checkShortfall("T3_N_to_1", P.T3, t3.length);
 
   // ---- T4: những đơn vị mới chỉ nhận MỘT PHẦN địa bàn của 1 đơn vị cũ ----
-  // Lấy từ chính các đơn vị bị chia ở T2 (như bộ TP.HCM), thiếu thì bổ sung đơn vị khác có "một phần".
   const t2Set = new Set(t2Units.map((o) => o.old_id));
   const extraPartial = shuffle(
     data.oldUnits.filter(
@@ -632,7 +561,6 @@ function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
   checkShortfall("T4_mot_phan", P.T4, t4.length);
 
   // ---- T5: hỏi ngược "trước sắp xếp gồm những đơn vị nào" (dùng lại các đơn vị mới của T3) ----
-  // Câu có cụm "trước sắp xếp" + "gồm" để khớp isAggregationIntent của Model 1.
   const t5 = t3.slice(0, P.T5);
   t5.forEach((n, i) =>
     add("T5", "T5_new_to_old", {
@@ -645,8 +573,6 @@ function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
   checkShortfall("T5_new_to_old", P.T5, t5.length);
 
   // ---- T6: đếm số đơn vị MỚI mà 1 đơn vị cũ được chia ra (lấy từ các đơn vị bị chia ở T2) ----
-  // must_contain là 1 chữ số nên loại các đơn vị có chính chữ số đó trong tên/quận
-  // (VD "Phường 2, Quận 4" với đáp án 2 sẽ khớp dù hệ thống trả sai).
   const t6ok = t2Units.filter(
     (o) => !`${o.name} ${o.parent}`.includes(String(o.rows.length)),
   );
@@ -703,10 +629,7 @@ function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
 
   // ---- T8_ambiguous: tên đơn vị cũ trùng nhiều nơi (đếm trên TOÀN DB), ưu tiên tên trùng nhiều nhất ----
   const namesHere = [...new Set(data.oldUnits.map((o) => o.name))];
-  // Ưu tiên tên trùng NGAY TRONG tỉnh này: hệ thống lọc theo tab tỉnh trước khi xét mơ hồ
-  // (qa.controller.js), nên tên chỉ trùng với tỉnh khác có thể được trả lời luôn thay vì hỏi lại.
-  // Thiếu thì mới bù bằng tên trùng ở tỉnh khác (đếm trên toàn bộ dữ liệu).
-  const placesInProvince = new Map(); // name -> Set("parent|province_old") trong tỉnh này
+  const placesInProvince = new Map();
   for (const o of data.oldUnits) {
     if (!placesInProvince.has(o.name)) placesInProvince.set(o.name, new Set());
     placesInProvince.get(o.name).add(`${o.parent}|${o.province_old}`);
@@ -810,10 +733,6 @@ function buildTestCases(code, provinceName, data, globalIdx, docTitle, P, rng) {
 }
 
 // ======== KIỂM TRA CHÉO TỪNG CÂU VỚI DỮ LIỆU ========
-// Dùng cho (1) bộ câu vừa sinh, chặn lỗi trước khi ghi file; (2) file test có sẵn (--audit).
-// Nguyên tắc: câu hỏi là "nguồn sự thật" (đơn vị nào được hỏi), đáp án phải khớp dữ liệu của đúng đơn vị đó.
-// Bắt các lỗi từng gặp ở bộ HCM: đáp án của đơn vị khác, old_unit_name/old_parent lệch câu hỏi,
-// số lần trùng tên ghi sai.
 const splitBar = (s) =>
   String(s ?? "")
     .split("|")
@@ -825,8 +744,6 @@ const sameSet = (a, b) => {
     y = new Set(b);
   return x.size === y.size && [...x].every((v) => y.has(v));
 };
-// tên có đứng riêng trong câu không ("phuong 1" không được khớp trong "phuong 16")
-// strict = so khớp đúng dấu (phân biệt "Lộc Thạnh" với "Lộc Thành"); loose = bỏ dấu, chỉ dùng cho T7
 const mentions = (question, text, loose = false) => {
   const f = loose ? norm : (x) => String(x).toLowerCase();
   return new RegExp(
@@ -861,7 +778,6 @@ function auditCases(cases, data, provinceName, globalIdx) {
         );
       let found = pick(false);
       if (found.length === 0) found = pick(true);
-      // nhiều đơn vị chỉ khác dấu: ưu tiên đơn vị mà old_unit_name của dòng đang chỉ tới
       const named = found.filter(
         (o) => o.name === c.old_unit_name && o.parent === c.old_parent,
       );
@@ -951,8 +867,6 @@ function auditCases(cases, data, provinceName, globalIdx) {
       }
       const m = String(c.expected_answer).match(/trùng ở (\d+)/);
       if (m && Number(m[1]) !== total) {
-        // Chỉ cảnh báo, không tự sửa: số này đếm trên toàn DB (mọi tỉnh đã nạp) còn câu chữ cũ có thể
-        // ghi "trong phạm vi TP.HCM"; expected_answer của nhóm này không dùng để chấm (chỉ must_contain)
         report(
           "WARN",
           `expected_answer ghi trùng ở ${m[1]} nơi, đếm trên toàn DB hiện có ${total} nơi (chỉ ảnh hưởng câu chữ, không ảnh hưởng điểm)`,
@@ -973,8 +887,6 @@ function printIssues(issues) {
   issues.forEach((i) => console.log(`  [${i.level}] ${i.test_id}: ${i.msg}`));
 }
 
-// Chế độ --audit <file.xlsx> --province-id N [--fix]: kiểm tra file test có sẵn,
-// --fix ghi thêm bản <tên>_fixed.xlsx đã sửa đúng các dòng lỗi (không đụng file gốc)
 async function auditFile(file, provinceId, doFix, globalIdx, outPathOverride) {
   const prov = await source.getProvince(provinceId);
   if (!prov) return console.error(`Không có province_id=${provinceId}`);
@@ -1008,7 +920,6 @@ async function auditFile(file, provinceId, doFix, globalIdx, outPathOverride) {
   );
   const outPath = outPathOverride || file.replace(/\.xlsx$/i, "_fixed.xlsx");
   XLSX.writeFile(outWb, outPath);
-  // kiểm tra lại chính bản vừa sửa: phải hết lỗi
   const remainingErrors = auditCases(rows, data, pr[0].name, globalIdx).filter(
     (i) => i.level === "ERROR",
   ).length;
@@ -1018,9 +929,6 @@ async function auditFile(file, provinceId, doFix, globalIdx, outPathOverride) {
   return { issues, remainingErrors };
 }
 
-// TP.HCM: giữ NGUYÊN 161 câu của bộ test hiện tại (để so sánh được với kết quả đã chạy), chỉ sửa các
-// dòng đáp án/metadata sai và giữ nguyên cột golden, notes. Ghi ra test_matrix_HCM.xlsx.
-// Không có file gốc (hoặc --hcm-fresh) thì sinh bộ MỚI theo profile full: câu hỏi sẽ khác bộ cũ.
 async function runHcm(seed, globalIdx) {
   const fs = require("fs");
   const outDir = getArg("--out-dir") || path.join(__dirname, "../data");
@@ -1138,7 +1046,6 @@ async function runOne(provinceId, seed, profileName, globalIdx) {
       ? Number(getArg("--per-province") ?? PER_PROVINCE_TARGET)
       : 0;
   if (target > 0) {
-    // bù câu còn thiếu sang các nhóm còn dữ liệu, xoay vòng T3 -> T5 -> T8_ambiguous -> T1
     let i = 0;
     for (let guard = 0; res.cases.length < target && guard < 500; guard++) {
       let g,
@@ -1147,7 +1054,7 @@ async function runOne(provinceId, seed, profileName, globalIdx) {
         g = GROW_ORDER[i++ % GROW_ORDER.length];
         tried++;
       } while (res.capped.has(g) && tried <= GROW_ORDER.length);
-      if (res.capped.has(g)) break; // mọi nhóm đã hết dữ liệu
+      if (res.capped.has(g)) break;
       P[g]++;
       res = build(P);
     }
@@ -1230,13 +1137,11 @@ async function main() {
 
     let ids = [];
     if (hasFlag("--all")) {
-      // Tất cả tỉnh, gồm cả TP.HCM (id=1, xử lý riêng ở runHcm); thêm --no-hcm để bỏ HCM
       ids = (await source.listProvinces())
         .map((r) => r.id)
         .filter((id) => !(hasFlag("--no-hcm") && id === 1));
     } else if (getArg("--province-id")) ids = [Number(getArg("--province-id"))];
     else if (getArg("--province")) {
-      // chọn theo tên, VD --province "dong nai" (không phân biệt dấu/hoa thường)
       const want = norm(getArg("--province"));
       const hit = (await source.listProvinces()).filter((r) =>
         norm(r.name).includes(want),

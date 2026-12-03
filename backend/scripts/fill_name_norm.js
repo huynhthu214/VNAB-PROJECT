@@ -1,5 +1,5 @@
 require("dotenv").config();
-const pool = require("../src/config/db"); // chỉnh đường dẫn: xem dòng require pool ở đầu qa.controller.js
+const pool = require("../src/config/db");
 
 function stripVN(s) {
   return String(s)

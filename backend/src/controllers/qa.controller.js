@@ -148,9 +148,6 @@ async function logQa(
   }
 }
 // ============ MODEL 1: RULE-BASED (structured lookup) ============
-// Nhận diện câu hỏi đang hỏi theo chiều "mới -> cũ" (hình thành từ, gồm những đơn vị...)
-// để ưu tiên gọi tryNewUnitMatch trước, tránh trường hợp tên đơn vị mới trùng tên
-// 1 đơn vị cũ thành phần (VD "Phường Bến Thành") khiến tryOldUnitMatch trả lời nhầm chiều.
 function isAggregationIntent(question) {
   const q = NORMALIZE_VN ? stripVN(question) : question.toLowerCase();
   const has = (kw) => q.includes(NORMALIZE_VN ? stripVN(kw) : kw);
@@ -164,16 +161,7 @@ function isAggregationIntent(question) {
   );
 }
 
-// ============ MỚI: chặn false-positive structured lookup ============
-// Vấn đề đã phát hiện qua thực nghiệm (Chương 4): tryOldUnitMatch/tryNewUnitMatch
-// so khớp SUBSTRING tên đơn vị trong câu hỏi, không xét ý định câu hỏi. Nên câu
-// như "Giá đất của Phường 1 hiện nay là bao nhiêu?" khớp "Phường 1" và bị trả lời
-// nhầm bằng thông tin sáp nhập, dù câu hỏi thực chất về giá đất (ngoài phạm vi).
-// Đây LÀ danh sách CHẶN theo chủ đề rõ ràng KHÔNG liên quan ánh xạ hành chính,
-// không phải danh sách YÊU CẦU — cách này an toàn hơn (ít rủi ro chặn nhầm câu
-// hỏi hợp lệ) so với việc bắt buộc câu hỏi phải chứa từ khoá "thuộc/sáp nhập/...",
-// vì bộ câu hỏi kiểm thử có nhiều cách diễn đạt (kể cả không dấu ở nhóm T7) mà ta
-// không kiểm soát hết được.
+// ============chặn false-positive structured lookup ============
 const OUT_OF_SCOPE_TOPIC_KEYWORDS = [
   "giá đất",
   "giá nhà",
@@ -203,10 +191,6 @@ function isLikelyOutOfScopeTopic(question) {
   );
 }
 
-// Gộp logic chạy 3 hàm structured lookup theo đúng thứ tự ưu tiên (dùng
-// chung cho Model 1 và nhánh structured của Model 4 — trước đây 2 nơi
-// lặp lại y hệt đoạn code này, giờ gộp về 1 chỗ để tránh lệch nhau khi sửa).
-// Thí nghiệm M1+/M4+ (việc 5): bật bằng NORMALIZE_VN=true, mặc định tắt.
 const NORMALIZE_VN = process.env.NORMALIZE_VN === "true";
 console.log("NORMALIZE_VN =", NORMALIZE_VN);
 
@@ -219,7 +203,6 @@ function stripVN(s) {
     .toLowerCase();
 }
 
-// "Thị xã Bình Minh" chứa chuỗi "xã Bình Minh". Nếu tên xã chỉ xuất hiện trong cụm "thị xã ..." thì không tính.
 function onlyInsideThiXa(qNorm, oldName) {
   const n = stripVN(oldName);
   if (!n.startsWith("xa ")) return false;
@@ -229,7 +212,7 @@ function onlyInsideThiXa(qNorm, oldName) {
     const i = qNorm.indexOf(n, from);
     if (i === -1) break;
     found = true;
-    if (qNorm.slice(Math.max(0, i - 4), i) !== "thi ") return false; // có một lần xuất hiện đứng riêng
+    if (qNorm.slice(Math.max(0, i - 4), i) !== "thi ") return false;
     from = i + 1;
   }
   return found;
@@ -291,9 +274,6 @@ async function tryOldUnitMatch(question, provinceId = null) {
   if (NORMALIZE_VN)
     rows = rows.filter((r) => !onlyInsideThiXa(qNorm, r.old_name));
   if (rows.length === 0) return null;
-
-  // Lượt 2: nhiều tên khác nhau chỉ ở dấu (Tân Quý / Tân Quy) cùng khớp -> giữ cả nhóm để xét mơ hồ,
-  // không được chọn lặng lẽ một tên.
   const keyOf = (r) => (usedNorm ? r.name_norm : r.old_name);
   const bestOldName = rows[0].old_name;
   let sameNameRows = rows.filter((r) => keyOf(r) === keyOf(rows[0]));
@@ -406,10 +386,6 @@ async function tryNewUnitMatch(question, provinceId = null) {
   const bestNewName = rows[0].new_name;
   let matched = rows.filter((r) => keyOf(r) === keyOf(rows[0]));
 
-  // ====== MỚI: lọc theo tab tỉnh, hoặc phát hiện trùng tên đa tỉnh ======
-  // Đây là chỗ từng gây lỗi nghiêm trọng: tên đơn vị mới trùng nhau giữa các
-  // tỉnh (VD "Phường Bình Tân" tồn tại ở cả TP.HCM lẫn tỉnh khác) trước đây bị
-  // gộp chung thành 1 câu trả lời sai. Giờ tách rõ theo từng tỉnh trước khi trả lời.
   if (provinceId) {
     const inScope = matched.filter((r) => r.province_new_id === provinceId);
     if (inScope.length === 0) {
@@ -511,8 +487,6 @@ async function tryOldProvinceMatch(question) {
   };
 }
 
-// Chuẩn hóa tên quận/huyện/thành phố cũ để xử lý
-// các cách viết: TP. Mỹ Tho và Thành phố Mỹ Tho.
 function normalizeParentLabel(value) {
   return stripVN(value || "")
     .replace(/\bthanh pho\b/g, "tp")
@@ -522,7 +496,6 @@ function normalizeParentLabel(value) {
     .trim();
 }
 
-// Kiểm tra câu hỏi có ý định tra cứu địa giới hành chính.
 function isParentLookupIntent(question) {
   const q = stripVN(question);
 
@@ -540,14 +513,11 @@ function isParentLookupIntent(question) {
   ].some((keyword) => q.includes(keyword));
 }
 
-// Tra cứu các đơn vị mới được hình thành từ
-// một thành phố/quận/huyện cũ.
 async function tryOldParentMatch(question, provinceId = null) {
   if (!isParentLookupIntent(question)) return null;
 
   const qNorm = normalizeParentLabel(question);
 
-  // Tìm tên địa bàn cũ trong dữ liệu parent_name.
   const { rows: parentRows } = await pool.query(`
     SELECT DISTINCT parent_name
     FROM admin_units_old
@@ -567,8 +537,6 @@ async function tryOldParentMatch(question, provinceId = null) {
 
   if (!matchedParent) return null;
 
-  // Lấy toàn bộ phường/xã cũ thuộc địa bàn đó
-  // và ánh xạ sang các đơn vị mới.
   const { rows } = await pool.query(
     `
     SELECT
@@ -609,7 +577,6 @@ async function tryOldParentMatch(question, provinceId = null) {
 
   if (rows.length === 0) return null;
 
-  // Lọc theo tỉnh đang được chọn trên giao diện.
   const scopedRows = provinceId
     ? rows.filter((r) => Number(r.province_new_id) === Number(provinceId))
     : rows;
@@ -651,7 +618,7 @@ async function tryOldParentMatch(question, provinceId = null) {
   };
 }
 
-// ============ MODEL 2: NAIVE RAG (vector-only) ============
+// ============ MODEL 2: NAIVE RAG  ============
 const SCOPE_KEYWORDS = [
   "Hồ Chí Minh",
   "TP.HCM",
@@ -676,13 +643,6 @@ const SCOPE_KEYWORDS = [
   "Bạc Liêu",
 ];
 
-// Điều kiện phạm vi chunk DÙNG CHUNG cho mọi truy xuất (Naive, Advanced, hybrid của Modular).
-//  - Có provinceId: chỉ lấy chunk của đúng tỉnh đó (chunk tổng hợp có province_new_id).
-//  - Không có: bộ lọc SCOPE_KEYWORDS như cũ (để loại chunk văn bản pháp lý không liên quan),
-//    NHƯNG luôn cho qua chunk tổng hợp (document_id < 0). Trước đây chunk mới->cũ không chứa tên
-//    tỉnh nên bị bộ lọc này loại gần hết (chỉ 47/854 chunk lọt qua), khiến Naive RAG không truy xuất
-//    được loại chunk này.
-// startIdx = chỉ số tham số $ đầu tiên còn trống trong câu truy vấn gọi hàm này.
 function chunkScope(provinceId, startIdx) {
   if (provinceId) {
     return { sql: `c.province_new_id = $${startIdx}`, params: [provinceId] };
@@ -726,11 +686,9 @@ async function tryVectorSearch(
   provider = "gemini",
   provinceId = null,
 ) {
-  // Dùng CHUNG hàm truy xuất với Advanced RAG (cùng phạm vi tỉnh, chỉ khác top-N) để chênh lệch
-  // Naive -> Advanced chỉ còn do query rewriting + rerank, đúng nguyên tắc ablation.
   const rows = await vectorSearchTopN(question, 5, provinceId);
 
-  const relevant = rows.filter((r) => r.similarity > 0.4); // Giảm nhẹ ngưỡng similarity xuống 0.4 để an toàn
+  const relevant = rows.filter((r) => r.similarity > 0.4);
   if (relevant.length === 0) return null;
 
   const withRef = (r) =>
@@ -808,7 +766,6 @@ async function vectorSearchTopN(question, topN = 10, provinceId = null) {
       [vectorLiteral, topN, provinceId],
     );
     if (scoped.rows.length > 0) return scoped.rows;
-    // Không có chunk nào được gán đúng tab này -> rơi xuống tìm không giới hạn bên dưới
   }
 
   const scope = chunkScope(null, 3);
@@ -840,18 +797,6 @@ console.log("[cfg]", {
   M3_LLM_QUESTION: process.env.M3_LLM_QUESTION,
   M3_SAFE_REWRITE: process.env.M3_SAFE_REWRITE,
 });
-// Giữ nguyên RERANK_THRESHOLD / RERANK_THRESHOLD_NEW2OLD đã có ở file. Thêm các dòng require/hàm phụ ở đầu file:
-//   const fs = require("fs");
-//   const { safeRewrite } = require("./safeRewrite");   // đặt safeRewrite.js cùng thư mục (hoặc sửa đường dẫn)
-//   function debugLog(entry) { if (process.env.DEBUG_PROMPT_LOG !== "1") return;
-//     fs.appendFileSync("prompt_debug.jsonl", JSON.stringify(entry) + "\n"); }
-//
-// Cờ môi trường (mặc định = hành vi Model 3 gốc, KHÔNG đổi kết quả cũ):
-//   M3_REWRITE=0         bỏ bước viết lại (dùng câu gốc)            -> biến thể 3b / 3c
-//   M3_SAFE_REWRITE=1    dùng câu gốc nếu rewrite mất tên/đổi cấp    -> "Model 3 + safeRewrite"
-//   M3_RERANK=0          bỏ rerank, dùng cosine (ngưỡng 0,4 như M2)  -> biến thể 3a / 3c
-//   M3_CONTEXT_K=n       số chunk đưa vào LLM (mặc định 12)
-//   M3_LLM_QUESTION=original   LLM nhận câu gốc thay vì câu viết lại
 async function tryAdvancedRAG(
   question,
   provider = "gemini",
@@ -1055,8 +1000,6 @@ async function tryHybridRetrieval(question, provinceId = null) {
 }
 
 async function tryModularRAG(question, provider = "gemini", provinceId = null) {
-  // MỚI: gọi qua runStructuredLookup() thay vì lặp lại logic 3 hàm tra cứu
-  // + đã có sẵn bộ lọc isLikelyOutOfScopeTopic() ở trong đó.
   const structuredResult = await runStructuredLookup(
     question,
     provinceId,
@@ -1125,8 +1068,6 @@ async function tryModularRAG(question, provider = "gemini", provinceId = null) {
 
 // ============ POST /qa/ask ============
 let validProvinceIdsCache = null;
-// Tra id tỉnh theo MÃ (HCM, VL...). Mã là khóa ổn định giữa các máy; id thì khác nhau theo từng DB.
-// Cần cột provinces_new.code (xem migration trong tài liệu). Chưa có cột -> trả null (không cache).
 let provinceCodeCache = null;
 async function getProvinceIdByCode(code) {
   if (!provinceCodeCache) {
@@ -1169,7 +1110,7 @@ async function ask(req, res) {
       province_code,
     } = req.body;
 
-    const VALID_PROVIDERS = Object.keys(PROVIDERS); // tự động lấy đúng danh sách provider thật sự tồn tại
+    const VALID_PROVIDERS = Object.keys(PROVIDERS);
 
     if (llm_provider && !VALID_PROVIDERS.includes(llm_provider)) {
       return res
@@ -1181,11 +1122,10 @@ async function ask(req, res) {
           ),
         );
     }
-    const provider = llm_provider || "gemini"; // mặc định khi không truyền, KHÔNG fallback khi truyền sai
+    const provider = llm_provider || "gemini";
 
     const VALID_PROVINCE_IDS = await getValidProvinceIds();
     let provinceId = null;
-    // Ưu tiên province_code (HCM, VL...); province_id (số) vẫn được hỗ trợ để tương thích ngược.
     if (
       province_code !== undefined &&
       province_code !== null &&
@@ -1238,7 +1178,6 @@ async function ask(req, res) {
     let result;
 
     if (selectedModel === "rule_based") {
-      // MỚI: gọi qua runStructuredLookup() thay vì lặp lại logic 3 hàm tra cứu
       result = await runStructuredLookup(question, provinceId);
     } else if (selectedModel === "naive_rag") {
       result = await tryVectorSearch(question, provider, provinceId);
@@ -1246,7 +1185,6 @@ async function ask(req, res) {
       try {
         result = await tryAdvancedRAG(question, provider, provinceId);
       } catch (err) {
-        // MỚI — DEBUG TẠM THỜI
         console.error(
           "RAW ERROR (advanced_rag):",
           err?.response?.status,
@@ -1263,7 +1201,7 @@ async function ask(req, res) {
             error_code: "SERVICE_UNAVAILABLE",
           });
         }
-        throw err; // lỗi không xác định — vẫn nên biết để debug tiếp, không nuốt âm thầm
+        throw err;
       }
     } else {
       result = await tryModularRAG(question, provider, provinceId);
@@ -1385,7 +1323,7 @@ async function searchOfficialSources(query) {
   const res = await axios.get("https://www.googleapis.com/customsearch/v1", {
     params: {
       key: process.env.GOOGLE_SEARCH_API_KEY,
-      cx: process.env.GOOGLE_SEARCH_ENGINE_ID, // Custom Search Engine đã giới hạn domain vbpl.vn, chinhphu.vn
+      cx: process.env.GOOGLE_SEARCH_ENGINE_ID,
       q: query,
     },
   });

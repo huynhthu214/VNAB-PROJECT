@@ -1,13 +1,7 @@
-// src/controllers/directory.controller.js
-// Hai endpoint cho các tab Tra cứu / Khám phá / Giới thiệu của frontend:
-//   GET /api/v1/units?province_code=HCM      (hoặc ?province_id=1)
-//   GET /api/v1/legal-documents
-// Chỉ đọc bảng sẵn có: provinces_new, admin_units_new, unit_mapping,
-// admin_units_old, legal_documents (đúng schema do import_excel_to_db.js tạo).
 const pool = require("../config/db");
 
-const CACHE_MS = 5 * 60 * 1000; // dữ liệu hầu như tĩnh -> cache bộ nhớ 5 phút
-const cache = new Map(); // key -> { at, body }
+const CACHE_MS = 5 * 60 * 1000;
+const cache = new Map();
 
 function fail(res, status, error_code, message) {
   return res
@@ -15,7 +9,6 @@ function fail(res, status, error_code, message) {
     .json({ success: false, data: null, message, error_code });
 }
 
-// Gom các dòng (mỗi dòng = 1 cặp đơn vị cũ -> mới) thành mỗi đơn vị mới 1 phần tử.
 function buildUnits(rows) {
   const byNew = new Map();
   for (const r of rows) {
@@ -32,7 +25,6 @@ function buildUnits(rows) {
       };
       byNew.set(r.new_id, u);
     }
-    // mỗi đơn vị mới lấy văn bản của dòng đầu tiên có văn bản
     if (!u.decision_number && r.decision_number) {
       u.decision_number = r.decision_number;
       u.decision_date = r.decision_date || "";
@@ -77,8 +69,6 @@ async function listUnits(req, res) {
       return res.json(hit.body);
     }
 
-    // to_jsonb(nu)->>'headquarters_address': lấy trụ sở nếu bảng có cột đó,
-    // không có thì trả NULL chứ không làm câu truy vấn lỗi.
     const { rows } = await pool.query(
       `SELECT nu.id AS new_id,
               nu.name AS new_unit_name,
@@ -125,7 +115,6 @@ async function listLegalDocuments(_req, res) {
   try {
     const hit = cache.get("docs");
     if (hit && Date.now() - hit.at < CACHE_MS) return res.json(hit.body);
-    // không SELECT full_text (rất nặng)
     const { rows } = await pool.query(
       `SELECT doc_code, title,
               to_char(issue_date, 'YYYY-MM-DD') AS issue_date,
